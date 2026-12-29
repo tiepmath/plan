@@ -3,79 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bàn dựng ma trận đề</title>
-<meta name="description" content="Dựng ma trận và bản đặc tả đề kiểm tra ngay trên trình duyệt, xem trước bản chính thức, tải về PDF hoặc Word.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2312211f' d='M0 0h16v16H0z'/%3E%3Cpath fill='%235cc9bf' d='M2 2h5v5H2z'/%3E%3Cpath fill='%23f5c21b' d='M9 2h5v5H9z'/%3E%3Cpath fill='%23f58634' d='M2 9h5v5H2z'/%3E%3Cpath fill='%23b4235f' d='M9 9h5v5H9z'/%3E%3C/svg%3E">
+<title>Ma trận đề kiểm tra lớp 6 và lớp 10</title>
+<meta name="description" content="Lập ma trận và bản đặc tả đề kiểm tra lớp 6, lớp 10: chỉnh số câu, mức độ, năng lực, tính điểm, tải về PDF hoặc Word.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231460b8'/%3E%3Cpath d='M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/giao-dien.css">
 </head>
 <body data-xem="dung">
-<header class="dau">
-  <div class="hang-dau">
-    <h1>Bàn dựng ma trận</h1>
-    <div class="chon-de" id="chonDe"></div>
-    <div class="lenh">
-      <button id="lui" class="nut-toi" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h8a5 5 0 0 1 0 10H8"/></svg></button>
-      <button id="toi" class="nut-toi" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M17 8H9a5 5 0 0 0 0 10h3"/></svg></button>
-      <button id="moi" class="nut-toi">Đề mới</button>
-      <button id="mo" class="nut-toi" title="Mở tệp .json đã lưu">Mở</button>
-      <button id="luu" class="nut-toi" title="Lưu tệp .json để làm tiếp sau">Lưu</button>
-      <input type="file" id="tep" accept=".json,application/json" hidden>
-    </div>
+<header class="thanh-dau">
+  <h1>Ma trận đề kiểm tra</h1>
+  <div class="chon-de" id="chonDe"></div>
+  <div class="lenh">
+    <button id="lui" title="Hoàn tác (Ctrl+Z)">Hoàn tác</button>
+    <button id="toi" title="Làm lại (Ctrl+Y)">Làm lại</button>
+    <button id="mo" title="Mở tệp .json đã lưu">Mở</button>
+    <button id="luu" title="Lưu tệp .json để làm tiếp sau">Lưu</button>
+    <input type="file" id="tep" accept=".json,application/json" hidden>
   </div>
-  <section class="thuoc" aria-label="Thước 10 điểm">
-    <div class="so-diem" id="soDiem"></div>
-    <div class="than-thuoc"><div id="thanh"></div><div class="vach" aria-hidden="true" id="vach"></div></div>
-    <div class="ti-le" id="tiLe"></div>
-  </section>
 </header>
 
 <main>
-  <div class="ban-lam">
-    <section class="cau-truc" aria-label="Số câu theo dạng và mức độ">
-      <div class="dong-lenh">
-        <h2>Số câu</h2>
+  <div class="cot-lam">
+    <section aria-labelledby="t1">
+      <div class="thanh">
+        <h2 id="t1">Số câu và điểm</h2>
         <label id="oMau">Cấu trúc <select id="ct"></select></label>
-        <button id="chia" class="nut">Chia lại theo số tiết</button>
-        <button id="hoso" class="nut">Tiêu đề và năng lực</button>
+        <button id="chia" class="nut"></button>
       </div>
-      <div id="ban" class="ban"></div>
+      <div class="cuon"><table id="bangDiem"></table></div>
+      <div id="nangLuc" class="nang-luc" aria-label="Điểm theo năng lực"></div>
     </section>
-    <section class="bang-lam" aria-label="Ma trận">
-      <div class="dong-lenh">
-        <h2>Ma trận</h2>
-        <div class="co" id="co" role="radiogroup" aria-label="Dạng câu sẽ thêm khi bấm vào ô"></div>
+
+    <section aria-labelledby="t2">
+      <div class="thanh">
+        <h2 id="t2">Bài học và yêu cầu cần đạt</h2>
+        <select id="themBai" aria-label="Thêm bài"></select>
+        <button id="hoso" class="nut">Tiêu đề, năng lực</button>
+        <button id="moi" class="nut">Xóa hết</button>
       </div>
-      <p class="chi-dan" id="chiDan">Bấm vào ô để thêm câu, bấm vào câu để đổi dạng, mức độ, năng lực, điểm. Kéo câu sang ô khác để chuyển.</p>
-      <div class="cuon" id="cuon"><table id="bang"></table></div>
-      <button id="themCD" class="nut">Thêm chủ đề</button>
+      <div id="suaCau" class="sua-cau" aria-live="polite"></div>
+      <div class="cuon"><table id="bangBai"></table></div>
     </section>
   </div>
 
-  <aside class="ban-chinh" aria-label="Bản chính thức">
-    <div class="xuat">
-      <div class="dong-lenh"><h2>Bản chính thức</h2><button id="lon" class="nut">Xem lớn</button></div>
-      <div class="hai-nut">
-        <button id="pdf" class="xuat-nut pdf"><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M1 1h18l8 8v24H1z" fill="#fff"/><path d="M19 1v8h8" fill="#ffc9c5"/><text x="14" y="26" text-anchor="middle">PDF</text></svg><span>Tải PDF</span></button>
-        <button id="docx" class="xuat-nut docx"><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M1 1h18l8 8v24H1z" fill="#fff"/><path d="M19 1v8h8" fill="#bfd6f5"/><text x="14" y="27" text-anchor="middle" class="w">W</text></svg><span>Tải Word</span></button>
-      </div>
-      <div id="kiem" aria-live="polite"></div>
+  <aside class="cot-xem" aria-label="Bản chính thức">
+    <div class="thanh">
+      <h2>Bản chính thức</h2>
+      <button id="lon" class="nut">Xem lớn</button>
     </div>
+    <div class="xuat">
+      <button id="pdf" class="xuat-nut pdf"><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M1 1h18l8 8v24H1z" fill="#fff"/><path d="M19 1v8h8" fill="#ffc9c5"/><text x="14" y="26" text-anchor="middle">PDF</text></svg>Tải PDF</button>
+      <button id="docx" class="xuat-nut docx"><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M1 1h18l8 8v24H1z" fill="#fff"/><path d="M19 1v8h8" fill="#bfd6f5"/><text x="14" y="27" text-anchor="middle" class="w">W</text></svg>Tải Word</button>
+    </div>
+    <div id="kiem" aria-live="polite"></div>
     <div class="giay" id="giay" tabindex="0" aria-label="Xem trước các trang sẽ xuất"></div>
-    <button id="thuNho" class="nut dong-lon" hidden>Đóng bản xem lớn</button>
+    <button id="thuNho" class="dong-lon" hidden>Đóng</button>
   </aside>
 </main>
 
 <nav class="doi-xem" aria-label="Chuyển phần">
-  <button data-xem="dung" aria-pressed="true">Dựng ma trận</button>
+  <button data-xem="dung" aria-pressed="true">Lập ma trận</button>
   <button data-xem="chinh" aria-pressed="false">Bản chính thức</button>
 </nav>
 
-<div id="the" class="the" role="dialog" aria-label="Sửa câu hỏi" hidden></div>
 <dialog id="hop"></dialog>
 <div id="bao" class="bao" role="status"></div>
 
-<script src="js/loi.js"></script>
 <script src="js/mau.js"></script>
+<script src="js/loi.js"></script>
 <script src="js/xuat.js"></script>
 <script src="js/giao-dien.js"></script>
 </body>

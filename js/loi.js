@@ -14,6 +14,7 @@ const NANG_LUC = {
   'Hóa học': [['Nt', 'Nhận thức hóa học'], ['Tn', 'Tìm hiểu thế giới tự nhiên dưới góc độ hóa học'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Sinh học': [['Nt', 'Nhận thức sinh học'], ['Tn', 'Tìm hiểu thế giới sống'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Khoa học tự nhiên': [['Nt', 'Nhận thức khoa học tự nhiên'], ['Tn', 'Tìm hiểu tự nhiên'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
+  'Lịch sử và Địa lí': [['Tn', 'Tìm hiểu lịch sử, địa lí'], ['Nt', 'Nhận thức lịch sử, địa lí'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Lịch sử': [['Tn', 'Tìm hiểu lịch sử'], ['Nt', 'Nhận thức và tư duy lịch sử'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Địa lí': [['Nt', 'Nhận thức khoa học địa lí'], ['Tn', 'Tìm hiểu địa lí'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Giáo dục công dân': [['Hv', 'Điều chỉnh hành vi'], ['Bt', 'Phát triển bản thân'], ['Kx', 'Tìm hiểu và tham gia hoạt động kinh tế – xã hội']],
@@ -22,12 +23,16 @@ const NANG_LUC = {
   'Công nghệ': [['Nt', 'Nhận thức công nghệ'], ['Sd', 'Sử dụng công nghệ'], ['Dg', 'Đánh giá công nghệ']],
 };
 
+const MON_LOP = {
+  6: ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Khoa học tự nhiên', 'Lịch sử và Địa lí', 'Giáo dục công dân', 'Tin học', 'Công nghệ'],
+  10: ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lí', 'Hóa học', 'Sinh học', 'Lịch sử', 'Địa lí', 'Giáo dục kinh tế và pháp luật', 'Tin học', 'Công nghệ'],
+};
+
 /* Cấu trúc đề. Số câu theo mức Biết, Hiểu, Vận dụng, Vận dụng cao; riêng Đúng – Sai đếm theo ý. */
 const CAU_TRUC = {
-  toan90: { ten: 'Toán, 90 phút (3 – 3 – 1 – 3)', I: [8, 4, 0, 0], II: [7, 5, 0, 0], III: [0, 2, 0, 0], TL: [0, 0, 4, 2], p: { TL: .5 }, mt: [37.5, 32.5, 30], tg: 90 },
-  mon45: { ten: 'Bốn dạng theo mẫu 7991 (3 – 2 – 2 – 3)', I: [8, 4, 0, 0], II: [4, 2, 2, 0], III: [2, 1, 1, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
-  khongtln: { ten: 'Không có trả lời ngắn (3 – 4 – 3)', I: [8, 4, 0, 0], II: [8, 4, 4, 0], III: [0, 0, 0, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
-  totnghiep: { ten: 'Lớp 12, không tự luận (3 – 4 – 3)', I: [8, 4, 0, 0], II: [8, 6, 2, 0], III: [0, 1, 4, 1], TL: [0, 0, 0, 0], p: { TL: 1 }, mt: [40, 30, 30], tg: 90 },
+  toan90: { ten: 'Toán, 90 phút: 3 – 3 – 1 – 3', I: [8, 4, 0, 0], II: [7, 5, 0, 0], III: [0, 2, 0, 0], TL: [0, 0, 4, 2], p: { TL: .5 }, mt: [37.5, 32.5, 30], tg: 90 },
+  mon45: { ten: 'Bốn dạng theo mẫu 7991: 3 – 2 – 2 – 3', I: [8, 4, 0, 0], II: [4, 2, 2, 0], III: [2, 1, 1, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
+  khongtln: { ten: 'Không có trả lời ngắn: 3 – 4 – 3', I: [8, 4, 0, 0], II: [8, 4, 4, 0], III: [0, 0, 0, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
 };
 
 let _id = 0;
@@ -52,7 +57,8 @@ const taoDV = (ten = '', tiet = 1, yc = ['', '', '']) => ({ id: maMoi(), ten, ti
 const themCau = (S, d, dv, nl, m, p, g) => { const c = { id: maMoi(), d, dv, nl, m, p: p ?? S.diem[d] }; if (g) c.g = g; S.q.push(c); return c; };
 
 /* Năng lực gợi ý khi thêm câu ở một mức. Người dùng đổi lại nếu câu đo năng lực khác. */
-function nlGoiY(S, m, k = 0) {
+function nlGoiY(S, m, k = 0, dv) {
+  const rieng = donVi(S).find(x => x.id === dv)?.nl?.[Math.min(m, 3) - 1]; if (rieng != null && rieng < S.nl.length) return rieng;
   const n = S.nl.length - 1;
   if (S.kieu !== 'bon' || n < 1) return 0;
   const chon = m === 1 ? [0] : m === 2 ? [0, 1] : S.mon === 'Toán' ? [1, 2] : [n];
@@ -78,7 +84,7 @@ function chonDV(S, m, p) {
 }
 function themNhomDS(S, dv, muc = [1, 1, 2, 3], nl) {
   const g = maMoi();
-  muc.forEach((m, i) => themCau(S, 'II', dv, nl ?? nlGoiY(S, m, i), m, null, g));
+  muc.forEach((m, i) => themCau(S, 'II', dv, nl ?? nlGoiY(S, m, i, dv), m, null, g));
 }
 /* Tự phân bổ: câu nhiều điểm xếp trước, luôn đưa vào đơn vị đang thiếu điểm nhất. */
 const demCau = S => Object.fromEntries(DANG.map(d => [d, [1, 2, 3, 4].map(m => S.q.filter(x => x.d === d && x.m === m).length)]));
@@ -96,7 +102,7 @@ function tuPhanBo(S, khoa) {
   for (const v of viec) {
     const u = chonDV(S, v.muc || v.m, v.p);
     if (v.d === 'II') themNhomDS(S, u.id, v.muc);
-    else themCau(S, v.d, u.id, nlGoiY(S, v.m, dem[v.m] = (dem[v.m] ?? -1) + 1), v.m);
+    else themCau(S, v.d, u.id, nlGoiY(S, v.m, dem[v.m] = (dem[v.m] ?? -1) + 1, u.id), v.m);
   }
 }
 /* Ngữ văn: đọc 4 điểm, viết 6 điểm. Ngoại ngữ: bốn phần, mỗi phần 2,5 điểm. */
@@ -129,6 +135,27 @@ function tuMau(m) {
   return S;
 }
 
+/* Danh mục bài của một môn, một lớp, dạng [chủ đề, bài, số tiết, có trong mẫu, Biết, Hiểu, Vận dụng, năng lực]. */
+const khoaMon = (mon, lop) => `${mon} ${lop}`;
+function danhMuc(mon, lop) {
+  const k = khoaMon(mon, lop), m = MAU_MON[k];
+  return THU_VIEN[k]?.ds || (m ? m.cd.flatMap(c => c.dv.map(v => [c.ten, v.ten, v.tiet, 1, ...v.yc])) : []);
+}
+function themBai(S, r) {
+  let c = S.cd.find(x => x.ten === r[0]); if (!c) S.cd.push(c = { ten: r[0], dv: [] });
+  const u = taoDV(r[1], r[2], r.slice(4, 7)); if (r[7]) u.nl = [...r[7]]; c.dv.push(u); return u;
+}
+/* Mở mẫu của môn. Môn chưa có danh mục thì mở đề trống một bài. */
+function moMau(mon, lop) {
+  const k = khoaMon(mon, lop), t = THU_VIEN[k];
+  if (MAU_MON[k]) return tuMau(MAU_MON[k]);
+  const S = deTrang(mon, lop);
+  if (!t) { S.cd.push({ ten: '', dv: [taoDV()] }); return S; }
+  t.ds.filter(r => r[3]).forEach(r => themBai(S, r));
+  if (t.ct) tuPhanBo(S, t.ct); else mauRieng(S);
+  S.tg = t.tg; return S;
+}
+
 /* Đánh mã câu: liên tục qua các dạng, theo thứ tự đơn vị kiến thức. */
 function danhMa(S) {
   const vt = new Map(donVi(S).map((x, i) => [x.id, i])), ma = new Map(), goc = new Map(S.q.map((x, i) => [x.id, i]));
@@ -150,7 +177,7 @@ function sangSkill(S) {
     truong: S.truong, khoa: S.khoa, mon: S.mon, lop: S.lop, ky: S.ky, nam_hoc: S.nam, thoi_gian: S.tg, nang_luc: S.nl.map(x => ({ ma: x.ma, ten: x.ten })),
     chu_de: S.cd.map(c => ({
       ten: c.ten, don_vi: c.dv.map(v => ({
-        ten: v.ten, so_tiet: v.tiet, yccd: Object.fromEntries(Object.entries(tt).map(([k, i]) => [k, (v.yc[i] || '').split('\n').map(x => x.trim()).filter(Boolean)])),
+        ten: v.ten, so_tiet: v.tiet, ...(v.nl ? { nl_goi_y: v.nl } : {}), yccd: Object.fromEntries(Object.entries(tt).map(([k, i]) => [k, (v.yc[i] || '').split('\n').map(x => x.trim()).filter(Boolean)])),
         cau: S.q.filter(x => x.dv === v.id).sort((a, b) => { const x = so(a), y = so(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).map(x => ({ ma: ma.get(x.id), nl: S.nl[x.nl].ma, muc: x.m, diem: x.p, dang: x.d })),
       })),
     })),
@@ -173,7 +200,7 @@ function tuSkill(d) {
   for (const c of d.chu_de) {
     const o = { ten: c.ten, dv: [] }; S.cd.push(o);
     for (const v of c.don_vi) {
-      const y = v.yccd || {}, u = taoDV(v.ten, v.so_tiet ?? 1, [ds(y.NB), ds(y.TH), ds(y.VD)]); o.dv.push(u);
+      const y = v.yccd || {}, u = taoDV(v.ten, v.so_tiet ?? 1, [ds(y.NB), ds(y.TH), ds(y.VD)]); if (v.nl_goi_y) u.nl = v.nl_goi_y; o.dv.push(u);
       for (const x of v.cau || []) {
         const k = /^(III|II|I)\.(\d+)|^(TL)(\d+)/.exec(x.ma), dg = x.dang || (k ? k[1] || k[3] : 'TL'), i = Math.max(0, S.nl.findIndex(n => n.ma === x.nl));
         let g; if (dg === 'II') g = nhomDS[/\d+/.exec(x.ma)[0]] ??= maMoi(); else if (S.kieu !== 'bon') g = nhomCau[x.ma] ??= maMoi();
@@ -187,11 +214,11 @@ function tuSkill(d) {
 /* Kiểm tra: cùng các phép kiểm của skill, thêm đối chiếu số tiết và tỉ lệ mức độ. */
 function kiemTra(S) {
   const loi = [], nhac = [], tong = cong(S.q, x => x.p), ma = danhMa(S);
-  if (!donVi(S).length) loi.push({ t: 'Chưa có đơn vị kiến thức nào.' });
+  if (!donVi(S).length) loi.push({ t: 'Chưa có bài nào.' });
   if (tong !== 10) loi.push({ t: `Tổng đang là ${vn(tong)} điểm, cần 10 điểm.` });
   for (const v of donVi(S)) {
-    const ten = v.ten || 'Đơn vị chưa đặt tên';
-    if (!v.ten.trim()) loi.push({ t: 'Có một đơn vị kiến thức chưa đặt tên.', dv: v.id });
+    const ten = v.ten || 'Bài chưa đặt tên';
+    if (!v.ten.trim()) loi.push({ t: 'Có một bài chưa đặt tên.', dv: v.id });
     for (const k of ['NB', 'TH', 'VD']) if (S.q.some(x => x.dv === v.id && COT_MUC[x.m] === k) && !(v.yc[{ NB: 0, TH: 1, VD: 2 }[k]] || '').trim())
       loi.push({ t: `${ten}: có câu mức ${TEN3[k]} nhưng chưa ghi yêu cầu cần đạt mức đó.`, dv: v.id, yc: 1 });
   }
@@ -199,7 +226,7 @@ function kiemTra(S) {
   S.q.filter(x => x.d === 'II').forEach(x => (g[x.g] ??= []).push(x));
   Object.values(g).forEach(a => { if (a.length !== 4) loi.push({ t: `Câu Đúng – Sai ${ma.get(a[0].id).slice(3, -1)} có ${a.length} ý, cần 4 ý.` }); });
   const dm = dinhMuc(S);
-  for (const v of donVi(S)) { const l = diemDV(S, v.id) - dm.get(v.id); if (Math.abs(l) > .5 + 1e-9) nhac.push({ t: `${v.ten || 'Đơn vị chưa đặt tên'}: ${vn(diemDV(S, v.id))} điểm, theo số tiết nên khoảng ${vn(Math.round(dm.get(v.id) * 4) / 4)}.`, dv: v.id }); }
+  for (const v of donVi(S)) { const l = diemDV(S, v.id) - dm.get(v.id); if (Math.abs(l) > .5 + 1e-9) nhac.push({ t: `${v.ten || 'Bài chưa đặt tên'}: ${vn(diemDV(S, v.id))} điểm, theo số tiết nên khoảng ${vn(Math.round(dm.get(v.id) * 4) / 4)}.`, dv: v.id }); }
   const m = tiLe(S);
   ['Biết', 'Hiểu', 'Vận dụng'].forEach((t, i) => { if (Math.abs(m[i] * 10 - S.mt[i]) > 2.5) nhac.push({ t: `${t} đang ${vn(m[i] * 10)}%, mục tiêu ${vn(S.mt[i])}%.` }); });
   return { loi, nhac, tong };
@@ -288,4 +315,4 @@ function dungHoSo(d) {
   return K;
 }
 const tenTep = S => 'MaTran_' + [S.mon + S.lop, S.ky].map(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').split(/\s+/).map(y => y && y[0].toUpperCase() + y.slice(1)).join('')).join('_').replace('HocKi', 'HK').replace(/[^\w]/g, '');
-if (typeof module !== 'undefined') module.exports = { demCau, tuMau, sangSkill, tuSkill, dungHoSo, kiemTra, tuPhanBo, deTrang, taoDV, donVi, danhMa, tenTep, NANG_LUC, CAU_TRUC, themCau, maMoi, diemDV, dinhMuc, tiLe, themNhomDS, chonDV, nlGoiY, RONG };
+if (typeof module !== 'undefined') module.exports = { MON_LOP, danhMuc, themBai, moMau, demCau, tuMau, sangSkill, tuSkill, dungHoSo, kiemTra, tuPhanBo, deTrang, taoDV, donVi, danhMa, tenTep, NANG_LUC, CAU_TRUC, themCau, maMoi, diemDV, dinhMuc, tiLe, themNhomDS, chonDV, nlGoiY, RONG };
