@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ma trận đề kiểm tra lớp 6 và lớp 10</title>
-<meta name="description" content="Nhập bài và số tiết, có ngay ma trận và bản đặc tả cân đủ 10 điểm. Lớp 6 và lớp 10, tải về PDF hoặc Word.">
+<meta name="description" content="Chọn khung đề hoặc tự đặt số câu, có ngay ma trận và bản đặc tả đủ 10 điểm. Lớp 6 và lớp 10, tải về PDF hoặc Word.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%231460c8'/%3E%3Cpath d='M3 4h7v3H3zM3 9h10v3H3z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/giao-dien.css">
 </head>
@@ -15,6 +15,7 @@
     <button id="lui" title="Ctrl + Z">Hoàn tác</button>
     <button id="toi" title="Ctrl + Y">Làm lại</button>
     <details class="menu" id="menu"><summary>Thêm</summary><div>
+      <button data-viec="moi">Lập đề mới</button>
       <button data-viec="hoso">Tên trường, tiêu đề, năng lực</button>
       <button data-viec="luu">Lưu thành tệp</button>
       <button data-viec="mo">Mở tệp đã lưu</button>
@@ -35,10 +36,11 @@
     </section>
 
     <section aria-labelledby="t2">
-      <div class="dau-muc"><h2 id="t2">Cấu trúc đề</h2><button id="suaCT" class="nut" aria-expanded="false" aria-controls="cauTruc">Đổi số câu</button></div>
+      <div class="dau-muc"><h2 id="t2">Cấu trúc đề</h2><button id="chonCT" class="nut">Chọn cấu trúc khác</button><button id="suaCT" class="nut" aria-expanded="false" aria-controls="cauTruc">Đổi số câu</button></div>
       <div id="tomTat"></div>
       <div id="cauTruc" hidden></div>
     </section>
+    <button id="nhacNoi" class="nhac-noi" hidden></button>
   </div>
 
   <aside class="cot-xem" aria-label="Bản chính thức">

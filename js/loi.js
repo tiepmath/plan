@@ -22,10 +22,11 @@ const NANG_LUC = {
   'Tin học': [['Na', 'Sử dụng và quản lí các phương tiện công nghệ thông tin và truyền thông'], ['Nc', 'Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông'], ['Nd', 'Ứng dụng công nghệ thông tin và truyền thông trong học và tự học']],
   'Công nghệ': [['Nt', 'Nhận thức công nghệ'], ['Sd', 'Sử dụng công nghệ'], ['Dg', 'Đánh giá công nghệ']],
 };
+NANG_LUC['Công nghệ trồng trọt'] = NANG_LUC['Công nghệ'];
 
 const MON_LOP = {
   6: ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Khoa học tự nhiên', 'Lịch sử và Địa lí', 'Giáo dục công dân', 'Tin học', 'Công nghệ'],
-  10: ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lí', 'Hóa học', 'Sinh học', 'Lịch sử', 'Địa lí', 'Giáo dục kinh tế và pháp luật', 'Tin học', 'Công nghệ'],
+  10: ['Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lí', 'Hóa học', 'Sinh học', 'Lịch sử', 'Địa lí', 'Giáo dục kinh tế và pháp luật', 'Tin học', 'Công nghệ', 'Công nghệ trồng trọt'],
 };
 
 /* Cấu trúc đề. Số câu theo mức Biết, Hiểu, Vận dụng, Vận dụng cao; riêng Đúng – Sai đếm theo ý. */
@@ -34,6 +35,41 @@ const CAU_TRUC = {
   mon45: { ten: 'Bốn dạng theo mẫu 7991: 3 – 2 – 2 – 3', I: [8, 4, 0, 0], II: [4, 2, 2, 0], III: [2, 1, 1, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
   khongtln: { ten: 'Không có trả lời ngắn: 3 – 4 – 3', I: [8, 4, 0, 0], II: [8, 4, 4, 0], III: [0, 0, 0, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
 };
+
+/* Chia 10 điểm cho số câu tự đặt: các câu cùng dạng bằng điểm nhau. Tính theo đơn vị 0,05 điểm để cộng đúng tuyệt đối.
+   Trả về null khi không chia được. tl: điểm từng câu tự luận khi buộc phải lệch nhau. */
+const MUC_DIEM = { /* [điểm một câu, độ kém ưu tiên] */
+  I: [[5, 0], [10, 2], [4, 4], [8, 5], [15, 6], [20, 6], [6, 8], [25, 9], [40, 9], [50, 9], [100, 9], [200, 9]],
+  II: [[20, 0], [40, 5], [16, 6], [12, 9], [8, 9], [100, 9], [200, 9]],
+  III: [[10, 0], [5, 1], [20, 3], [15, 4], [8, 6], [4, 7], [25, 9], [40, 9], [50, 9], [100, 9], [200, 9]],
+};
+function chiaDiem(n) {
+  let tot = null; const ds = d => n[d] ? MUC_DIEM[d] : [[0, 0]];
+  for (const [a, x] of ds('I')) for (const [b, y] of ds('II')) for (const [c, z] of ds('III')) {
+    const con = 200 - a * n.I - b * n.II - c * n.III, k = n.TL; if (con < 0 || !k && con || k && (con % 5 || con < 5 * k)) continue;
+    let g = x + y + z, tl = null, t = 0;
+    if (k) { const deu = con / 5 % k === 0; t = deu ? con / k : Math.floor(con / 5 / k) * 5; if (!deu) { tl = Array.from({ length: k }, (_, i) => (t + (i >= k - con / 5 % k ? 5 : 0)) / 20); g += 3; } g += Math.abs(t - 20) / 20 + (t < Math.max(a, c) ? 5 : 0) + Math.abs(con - 60) / 40; }
+    if (!tot || g < tot.gia) tot = { gia: g, p: { I: (a || 5) / 20, II: (b || 20) / 80, III: (c || 10) / 20, TL: (t || 20) / 20 }, tl };
+  }
+  return tot;
+}
+/* Số câu gần nhất chia được điểm gọn, đổi ít nhất có thể. */
+function soCauGan(n) {
+  for (let k = 1; k <= 12; k++) { let tot = null; for (const d of DANG) for (const h of [-k, k]) { if (!n[d] || n[d] + h < 1) continue; const m = { ...n, [d]: n[d] + h }, r = chiaDiem(m); if (r && r.gia <= 6 && !r.tl && (!tot || r.gia < tot.gia)) tot = { gia: r.gia, d, so: n[d] + h, n: m }; } if (tot) return tot; }
+  return null;
+}
+/* Chia mức cho số câu tự đặt, bám tỉ lệ Biết – Hiểu – Vận dụng đã chọn. */
+function khungTuDat({ n, mt }) {
+  const r = chiaDiem(n); if (!r) return null;
+  const thich = { I: [0, .1, .9], II: [0, .05, .15], III: [.5, 0, .1], TL: [3, .25, 0] }, Q = [];
+  for (const d of DANG) for (let i = 0; i < n[d] * (d === 'II' ? 4 : 1); i++) Q.push({ d, p: d === 'TL' && r.tl ? r.tl[i] : r.p[d], m: d === 'TL' ? 3 : d === 'I' ? 1 + (i % 3 === 2) : [1, 1, 2, 3][i % 4] });
+  const gia = () => { const t = [0, 0, 0]; let g = 0; for (const x of Q) { t[x.m - 1] += x.p; g += thich[x.d][x.m - 1]; } return g + t.reduce((s, v, i) => s + Math.abs(v - mt[i] / 10) * 10, 0); };
+  for (let nay = gia(), vong = 0; vong < 200; vong++) { let tot = nay - 1e-6, lam = null; for (const x of Q) { const cu = x.m; for (const m of [1, 2, 3]) if (m !== cu) { x.m = m; const g = gia(); if (g < tot) { tot = g; lam = [x, m]; } } x.m = cu; } if (!lam) break; lam[0].m = lam[1]; nay = tot; }
+  const c = { ten: 'Tự đặt số câu', p: r.p, mt: [...mt], tl: r.tl, tuy: { n: { ...n }, mt: [...mt] } };
+  for (const d of DANG) c[d] = [1, 2, 3, 0].map(m => Q.filter(x => x.d === d && x.m === m).length);
+  if (c.TL[2] > 1) { const k = Math.max(1, Math.round(c.TL[2] / 3)); c.TL[2] -= k; c.TL[3] = k; }
+  return c;
+}
 
 let _id = 0;
 const maMoi = () => 'x' + (++_id).toString(36) + Math.random().toString(36).slice(2, 6);
@@ -91,20 +127,22 @@ function themNhomDS(S, dv, muc = [1, 1, 2, 3], nl) {
 const demCau = S => Object.fromEntries(DANG.map(d => [d, [1, 2, 3, 4].map(m => S.q.filter(x => x.d === d && x.m === m).length)]));
 function tuPhanBo(S, khoa) {
   if (S.kieu !== 'bon') { S.q = []; mauRieng(S); return; }
-  const c = khoa ? CAU_TRUC[khoa] : demCau(S); /* không nêu cấu trúc: giữ số câu đang có, chỉ chia lại */
+  const c = typeof khoa === 'string' ? CAU_TRUC[khoa] : khoa || demCau(S); /* không nêu cấu trúc: giữ số câu đang có, chỉ chia lại */
   S.q = [];
-  if (khoa) { S.diem = { I: .25, II: .25, III: .5, TL: c.p.TL }; S.mt = [...c.mt]; S.ct = khoa; }
+  if (khoa) { S.diem = { I: .25, II: .25, III: .5, TL: 1, ...c.p }; S.mt = [...c.mt]; S.ct = c.tuy ? 'tu' : khoa; S.tuy = c.tuy; }
   if (!donVi(S).length) return;
   const viec = [], ds = [1, 2, 3, 4].flatMap(m => Array(c.II[m - 1]).fill(m)), G = ds.length / 4;
   for (let j = 0; j < G; j++) viec.push({ d: 'II', p: 1, m: 2, muc: [0, 1, 2, 3].map(i => ds[j + i * G]) });
   for (const d of ['TL', 'III', 'I']) [4, 3, 2, 1].forEach(m => { for (let i = 0; i < c[d][m - 1]; i++) viec.push({ d, p: S.diem[d], m }); });
+  if (c.tl) viec.filter(v => v.d === 'TL').sort((a, b) => a.m - b.m).forEach((v, i) => { v.p = c.tl[i]; });
   viec.sort((a, b) => b.p - a.p || b.m - a.m);
   const dem = {};
   for (const v of viec) {
     const u = chonDV(S, v.muc || v.m, v.p);
     if (v.d === 'II') themNhomDS(S, u.id, v.muc);
-    else themCau(S, v.d, u.id, nlGoiY(S, v.m, dem[v.m] = (dem[v.m] ?? -1) + 1, u.id), v.m);
+    else themCau(S, v.d, u.id, nlGoiY(S, v.m, dem[v.m] = (dem[v.m] ?? -1) + 1, u.id), v.m, v.p);
   }
+  S.kh = demCau(S);
 }
 /* Ngữ văn: đọc 4 điểm, viết 6 điểm. Ngoại ngữ: bốn phần, mỗi phần 2,5 điểm. */
 function mauRieng(S) {
@@ -178,13 +216,13 @@ function sangSkill(S) {
     truong: S.truong, khoa: S.khoa, mon: S.mon, lop: S.lop, ky: S.ky, nam_hoc: S.nam, thoi_gian: S.tg, nang_luc: S.nl.map(x => ({ ma: x.ma, ten: x.ten })),
     chu_de: S.cd.map(c => ({
       ten: c.ten, don_vi: c.dv.map(v => ({
-        ten: v.ten, so_tiet: v.tiet, ...(v.nl ? { nl_goi_y: v.nl } : {}), yccd: Object.fromEntries(Object.entries(tt).map(([k, i]) => [k, (v.yc[i] || '').split('\n').map(x => x.trim()).filter(Boolean)])),
+        ten: v.ten, so_tiet: v.tiet, ...(v.nl ? { nl_goi_y: v.nl } : {}), ...(v.nen ? { lech_goi_y: v.nen } : {}), yccd: Object.fromEntries(Object.entries(tt).map(([k, i]) => [k, (v.yc[i] || '').split('\n').map(x => x.trim()).filter(Boolean)])),
         cau: S.q.filter(x => x.dv === v.id).sort((a, b) => { const x = so(a), y = so(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).map(x => ({ ma: ma.get(x.id), nl: S.nl[x.nl].ma, muc: x.m, diem: x.p, dang: x.d, ...(x.ghim ? { ghim: 1 } : {}) })),
       })),
     })),
   };
   if (S.thoidiem) d.thoi_diem = S.thoidiem;
-  d.cong_cu = { kieu: S.kieu, diem: S.diem, muc_tieu: S.mt, cau_truc: S.ct || '' }; /* phần riêng của công cụ, skill bỏ qua */
+  d.cong_cu = { kieu: S.kieu, diem: S.diem, muc_tieu: S.mt, cau_truc: S.ct || '', ke_hoach: S.kh, tu_dat: S.tuy, tiet_dung: S.tietDung }; /* phần riêng của công cụ, skill bỏ qua */
   if (S.kieu !== 'bon') {
     d.bang_3 = false;
     const tl = cong(S.q.filter(x => x.d === 'TL'), x => x.p) * 10, tn = cong(S.q.filter(x => x.d !== 'TL'), x => x.p) * 10;
@@ -196,12 +234,12 @@ function tuSkill(d) {
   const S = deTrang(d.mon, d.lop), nhomDS = {}, nhomCau = {};
   Object.assign(S, { truong: d.truong ?? S.truong, khoa: d.khoa ?? S.khoa, ky: d.ky, nam: d.nam_hoc, tg: d.thoi_gian, nl: d.nang_luc.map(x => ({ ...x })), kieu: d.bang_3 === false ? (S.kieu === 'bon' ? 'nn' : S.kieu) : 'bon' });
   if (d.thoi_diem) S.thoidiem = d.thoi_diem;
-  const cc = d.cong_cu; if (cc) Object.assign(S, { kieu: cc.kieu, diem: { ...cc.diem }, mt: [...cc.muc_tieu], ct: cc.cau_truc });
+  const cc = d.cong_cu; if (cc) Object.assign(S, { kieu: cc.kieu, diem: { ...cc.diem }, mt: [...cc.muc_tieu], ct: cc.cau_truc, kh: cc.ke_hoach, tuy: cc.tu_dat, tietDung: cc.tiet_dung });
   const ds = y => Array.isArray(y) ? y.join('\n') : y || '';
   for (const c of d.chu_de) {
     const o = { ten: c.ten, dv: [] }; S.cd.push(o);
     for (const v of c.don_vi) {
-      const y = v.yccd || {}, u = taoDV(v.ten, v.so_tiet ?? 1, [ds(y.NB), ds(y.TH), ds(y.VD)]); if (v.nl_goi_y) u.nl = v.nl_goi_y; o.dv.push(u);
+      const y = v.yccd || {}, u = taoDV(v.ten, v.so_tiet ?? 1, [ds(y.NB), ds(y.TH), ds(y.VD)]); if (v.nl_goi_y) u.nl = v.nl_goi_y; if (v.lech_goi_y) u.nen = v.lech_goi_y; o.dv.push(u);
       for (const x of v.cau || []) {
         const k = /^(III|II|I)\.(\d+)|^(TL)(\d+)/.exec(x.ma), dg = x.dang || (k ? k[1] || k[3] : 'TL'), i = Math.max(0, S.nl.findIndex(n => n.ma === x.nl));
         let g; if (dg === 'II') g = nhomDS[/\d+/.exec(x.ma)[0]] ??= maMoi(); else if (S.kieu !== 'bon') g = nhomCau[x.ma] ??= maMoi();
@@ -227,10 +265,16 @@ function kiemTra(S) {
   S.q.filter(x => x.d === 'II').forEach(x => (g[x.g] ??= []).push(x));
   Object.values(g).forEach(a => { if (a.length !== 4) loi.push({ t: `Câu Đúng – Sai ${ma.get(a[0].id).slice(3, -1)} có ${a.length} ý, cần 4 ý.` }); });
   const dm = dinhMuc(S);
-  for (const v of donVi(S)) { const l = diemDV(S, v.id) - dm.get(v.id); if (Math.abs(l) > .5 + 1e-9) nhac.push({ t: `${v.ten || 'Bài chưa đặt tên'}: ${vn(diemDV(S, v.id))} điểm, theo số tiết nên khoảng ${vn(Math.round(dm.get(v.id) * 4) / 4)}.`, dv: v.id }); }
+  for (const v of donVi(S)) { if (lechTiet(S, v, dm)) nhac.push({ t: `${v.ten || 'Bài chưa đặt tên'}: ${vn(diemDV(S, v.id))} điểm, theo số tiết nên khoảng ${vn(Math.round(dm.get(v.id) * 4) / 4)}.`, dv: v.id }); }
   const m = tiLe(S);
   ['Biết', 'Hiểu', 'Vận dụng'].forEach((t, i) => { if (Math.abs(m[i] * 10 - S.mt[i]) > 2.5) nhac.push({ t: `${t} đang ${vn(m[i] * 10)}%, mục tiêu ${vn(S.mt[i])}%.` }); });
   return { loi, nhac, tong };
+}
+/* Lệch số tiết: thiếu quá nửa điểm, hoặc thừa quá nửa điểm mà không phải do một câu lẻ nhiều điểm. */
+/* nen: độ lệch còn lại ngay sau khi công cụ gợi ý (câu không chia nhỏ hơn được), không nhắc lại. */
+function lechTiet(S, v, dm = dinhMuc(S)) {
+  const l = tron(diemDV(S, v.id) - dm.get(v.id)); if (Math.abs(l) <= .5 + 1e-9 || v.nen && l * v.nen > 0 && Math.abs(l) <= Math.abs(v.nen) + .25) return 0;
+  return l > 0 && new Set(S.q.filter(x => x.dv === v.id).map(x => x.g || x.id)).size < 2 ? 0 : l;
 }
 const tiLe = S => ['NB', 'TH', 'VD'].map(k => cong(S.q.filter(x => COT_MUC[x.m] === k), x => x.p));
 
@@ -316,4 +360,4 @@ function dungHoSo(d) {
   return K;
 }
 const tenTep = S => 'MaTran_' + [S.mon + S.lop, S.ky].map(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').split(/\s+/).map(y => y && y[0].toUpperCase() + y.slice(1)).join('')).join('_').replace('HocKi', 'HK').replace(/[^\w]/g, '');
-if (typeof module !== 'undefined') module.exports = { MON_LOP, danhMuc, themBai, moMau, demCau, tuMau, sangSkill, tuSkill, dungHoSo, kiemTra, tuPhanBo, deTrang, taoDV, donVi, danhMa, tenTep, NANG_LUC, CAU_TRUC, themCau, maMoi, diemDV, dinhMuc, tiLe, themNhomDS, chonDV, nlGoiY, RONG };
+if (typeof module !== 'undefined') module.exports = { chiaDiem, soCauGan, khungTuDat, lechTiet, MON_LOP, danhMuc, themBai, moMau, demCau, tuMau, sangSkill, tuSkill, dungHoSo, kiemTra, tuPhanBo, deTrang, taoDV, donVi, danhMa, tenTep, NANG_LUC, CAU_TRUC, themCau, maMoi, diemDV, dinhMuc, tiLe, themNhomDS, chonDV, nlGoiY, RONG };

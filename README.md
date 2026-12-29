@@ -12,13 +12,13 @@ Lần đầu đưa lên: sau bước 3, vào **Settings → Pages**, chọn **De
 
 ## Cách dùng
 
-1. Chọn kì, môn, lớp, số phút trong câu ở trên cùng. Các bài của môn mở ra ngay.
-2. Sửa **số tiết**, thêm hoặc bỏ bài. Hoặc bấm **Dán từ kế hoạch dạy học** để dán cả cột tên bài và số tiết từ Excel, Word. Công cụ tự chuyển câu giữa các bài, giữ đủ 10 điểm và giữ tỉ lệ mức độ.
-3. Nhìn dòng đầu trang. Màu xanh là đề đã cân. Màu cam là có chỗ nhập sai, mỗi chỗ ghi rõ lí do và phần lớn có nút sửa.
-4. Muốn chỉnh tay: bấm mũi tên ở cuối dòng bài, chọn một câu rồi đổi mức độ, năng lực hoặc bài. Câu bạn đổi mức hoặc chuyển bài được **ghim**, công cụ không tự chuyển câu đó nữa.
+1. Lần đầu mở trang, chọn môn, lớp, kì rồi chọn cấu trúc: một khung quen thuộc, hoặc **Tự đặt số câu** cho từng dạng (ví dụ 18 câu nhiều lựa chọn). Công cụ chia 10 điểm, các câu cùng dạng bằng điểm nhau. Số câu nào không chia được thì công cụ báo và gợi ý số gần nhất.
+2. Bấm **Gợi ý ma trận**. Câu hỏi được xếp sẵn theo số tiết, điểm và mức độ.
+3. Sửa tùy ý: số tiết, bài, mức độ, năng lực, số câu, điểm mỗi câu. Công cụ giữ nguyên những gì bạn sửa, không tự dời câu khác.
+4. Nhìn dòng đầu trang. Xanh là đề đã khớp. Vàng là nên xem lại (thiếu tiết, thừa tiết, lệch mức độ). Đỏ là phải sửa (thừa điểm, thiếu điểm, thiếu yêu cầu cần đạt). Mỗi chỗ có nút sửa, bấm hay không là tùy bạn.
 5. Tải PDF hoặc Word ở bên phải.
 
-**Đổi số câu** chọn khung đề hoặc tăng giảm từng loại câu. **Chép lệnh cho AI soạn đề** chép bản đặc tả kèm yêu cầu và phần tự kiểm để dán vào Gemini, Claude.
+**Dán từ kế hoạch dạy học** nhận cả cột tên bài và số tiết từ Excel, Word. **Chọn cấu trúc khác** mở lại bước 1. **Đổi số câu** tăng giảm từng loại câu. Câu bạn đổi mức hoặc chuyển bài được **ghim**, đứng yên khi bấm **Cân lại giúp tôi**. **Chép lệnh cho AI soạn đề** chép bản đặc tả kèm yêu cầu và phần tự kiểm để dán vào Gemini, Claude.
 
 Trong mục **Thêm**: đổi tên trường và năng lực, lưu thành tệp `.json`, mở tệp đã lưu, chép liên kết gửi đồng nghiệp. Bài đang làm lưu trong trình duyệt của từng người. Liên kết chứa toàn bộ nội dung ma trận, ai có liên kết đều xem được.
 
@@ -27,9 +27,9 @@ Ngữ văn và Tiếng Anh chia điểm theo phần của đề, không theo s�
 ## Môn có sẵn
 
 - Lớp 6: Toán, Ngữ văn, Tiếng Anh, Khoa học tự nhiên, Lịch sử và Địa lí, Giáo dục công dân, Tin học, Công nghệ.
-- Lớp 10: Toán, Ngữ văn, Tiếng Anh, Vật lí, Hóa học, Sinh học, Lịch sử, Địa lí, Giáo dục kinh tế và pháp luật, Công nghệ. Tin học 10 chọn được nhưng chưa có sẵn bài, cần tự nhập.
+- Lớp 10: Toán, Ngữ văn, Tiếng Anh, Vật lí, Hóa học, Sinh học, Lịch sử, Địa lí, Giáo dục kinh tế và pháp luật, Tin học, Công nghệ (thiết kế), Công nghệ trồng trọt.
 
-Yêu cầu cần đạt lấy từ Chương trình GDPT 2018. **Số tiết và cách xếp mức độ là giả định.** Đối chiếu với chương trình và kế hoạch dạy học của trường trước khi dùng.
+Tên bài theo mục lục sách giáo khoa bộ Kết nối tri thức với cuộc sống. Yêu cầu cần đạt lấy từ Chương trình GDPT 2018, riêng Tin học 10 lấy từ bản dự thảo tháng 7/2018 và Công nghệ trồng trọt 10 lấy từ kế hoạch dạy học trích chương trình, cần đối chiếu. **Số tiết và cách xếp mức độ là gợi ý.** Đối chiếu với kế hoạch dạy học của trường trước khi dùng.
 
 ## Muốn đổi mặc định
 
@@ -37,7 +37,7 @@ Yêu cầu cần đạt lấy từ Chương trình GDPT 2018. **Số tiết và 
 - Danh sách môn, tên và mã năng lực: `MON_LOP`, `NANG_LUC` trong `js/loi.js`.
 - Cấu trúc đề (số câu, mức độ, điểm): `CAU_TRUC` trong `js/loi.js`.
 - Bài học, số tiết, yêu cầu cần đạt: `js/mau.js`.
-- Cách tự cân và các phép bắt lỗi: `js/can.js`.
+- Cách gợi ý xếp câu và các phép cảnh báo: `js/can.js`.
 
 ## Thư viện và phông chữ
 
