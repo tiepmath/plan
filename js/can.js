@@ -69,6 +69,7 @@ const soCauKH = c => ({ I: cong(c.I), II: cong(c.II) / 4, III: cong(c.III), TL: 
 function mucThieu(S, d) { const t = tiLe(S), p = S.diem[d], it = { I: [0, .1, .9], III: [.5, 0, .1], TL: [3, .25, 0] }[d]; return [1, 2, 3].map(m => [m, t.reduce((s, v, i) => s + Math.abs(v + (i === m - 1 ? p : 0) - S.mt[i] / 10), 0) + it[m - 1]]).sort((a, b) => a[1] - b[1])[0][0]; }
 /* Thêm phần câu còn thiếu, bỏ phần câu thừa cho đúng cấu trúc đã chọn. Các câu khác đứng yên. */
 function buDu(S) {
+  if (S.phut) { khungAnhLai(S); return; }
   if (S.kieu !== 'bon') { S.q = []; mauRieng(S); return; }
   const can = soCauKH(S.kh || demCau(S)), dm = dinhMuc(S);
   for (const d of ['II', 'TL', 'III', 'I']) for (let i = 0; i < 80; i++) {
@@ -97,6 +98,20 @@ function canMuc(S) {
     for (const x of S.q) { if (x.ghim) continue; const y = bai1(S, x.dv).yc, cu = x.m; for (const m of [1, 2, 3]) if (m !== cot3(cu) + 1 && y[m - 1].trim()) { x.m = m; const g = lech() - nay + it[x.d][m - 1] - it[x.d][cot3(cu)]; if (g < tot) { tot = g; lam = [x, m]; } } x.m = cu; }
     if (!lam) break; lam[0].m = lam[1]; lam[0].nl = nlGoiY(S, lam[1], 0, lam[0].dv);
   }
+}
+/* Ngữ văn, Tiếng Anh: đưa về 10 điểm mà không đổi câu nào. Lệch ít thì chỉ bù vào câu tự luận theo tỉ lệ đang có;
+   lệch nhiều thì chia đều lại, câu trắc nghiệm bằng điểm nhau, câu tự luận bằng điểm nhau. */
+function chiaPhan(S, thu) {
+  const a = S.q.filter(x => x.d !== 'TL'), b = S.q.filter(x => x.d === 'TL').sort((x, y) => x.m - y.m), con = tron(10 - cong(a, x => x.p)), tl = cong(b, x => x.p), le = Math.round(con * 20);
+  const bu = b.length && tl && Math.abs(con * 20 - le) < 1e-6 && con >= .1 * b.length && b.every(x => Math.floor(x.p / tl * le) > 0) && chiaTron(b.map(x => x.p / tl * le), le).map(n => n / 20);
+  const r = !(bu && Math.abs(con - tl) <= 1) && chiaDiem({ I: a.length, II: 0, III: 0, TL: b.length }); if (!r) { if (!bu) return false; if (!thu) b.forEach((x, i) => { x.p = bu[i]; }); return true; }
+  if (!thu) { a.forEach(x => { x.p = r.p.I; }); b.forEach((x, i) => { x.p = r.tl ? r.tl[i] : r.p.TL; }); } return true;
+}
+/* Chuyển hết câu của một bài sang các bài khác, mỗi câu tới bài đang thiếu điểm nhất. */
+function doiCauDi(S, id) {
+  const nh = new Map(); S.q.filter(x => x.dv === id).forEach(x => { const k = x.g || x.id; (nh.get(k) || nh.set(k, []).get(k)).push(x); }); const cu = bai1(S, id), t = cu.tiet; cu.tiet = 0;
+  [...nh.values()].sort((a, b) => cong(b, x => x.p) - cong(a, x => x.p)).forEach(a => { a.forEach(x => { x.dv = ''; }); const u = chonDV(S, a.map(x => x.m), cong(a, x => x.p)); a.forEach(x => { x.dv = u.id; delete x.ghim; if (u.nl) x.nl = nlGoiY(S, x.m, 0, u.id); }); });
+  cu.tiet = t; ghiNen(S);
 }
 const bai1 = (S, id) => donVi(S).find(u => u.id === id);
 /* Câu ở mức mà bài không có yêu cầu cần đạt: đổi mức hoặc đổi chỗ với một câu cùng dạng của bài khác. */
@@ -153,12 +168,12 @@ function chanDoan(S) {
   const du = lech.every(d => co[d] > kh[d]), thieu = lech.every(d => co[d] < kh[d]), nutCau = du ? 'Bỏ câu thừa' : thieu ? 'Thêm câu còn thiếu' : 'Về đúng số câu đã chọn';
   if (tong !== 10) {
     const t = tong < 10 ? `Đề mới có ${vn(tong)} điểm, thiếu ${vn(10 - tong)} điểm` : `Đề đang ${vn(tong)} điểm, thừa ${vn(tong - 10)} điểm`;
-    if (!bon) them(1, t + '.', 'Về khung mặc định', () => buDu(S));
+    if (!bon) { const c = S.q.length && chiaPhan(S, true); them(1, t + '.', c ? 'Chia lại điểm cho đủ 10' : 'Về khung mặc định', c ? () => chiaPhan(S) : () => buDu(S), null, c ? 'Về khung mặc định' : '', () => buDu(S)); }
     else if (lech.length) them(1, `${t}. So với cấu trúc đã chọn: ${keCau}.`, nutCau, () => buDu(S), null, chiaDuoc ? 'Giữ số câu, chia lại điểm' : '', chiaDuoc ? () => chiaLai(S) : null);
     else if (chiaDuoc) them(1, t + '.', 'Chia lại điểm cho đủ 10', () => chiaLai(S));
     else { const g = soCauGan(co); them(1, `${t}. Số câu này không chia đều 10 điểm được${g ? `, nên dùng ${g.so} câu ${TEN_DANG[g.d]}` : ''}.`, g ? 'Dùng số câu đó' : '', g ? () => { S.kh = { ...demCau(S), [g.d]: g.d === 'II' ? [g.so * 4, 0, 0, 0] : [g.so, 0, 0, 0] }; buDu(S); chiaLai(S); } : null); }
   } else if (lech.length) them(0, `Đủ 10 điểm nhưng khác cấu trúc đã chọn: ${keCau}.`, nutCau, () => buDu(S), null, 'Lấy số câu này làm chuẩn', layCau);
-  const dsai = {}; S.q.forEach(x => { if (x.d === 'II') (dsai[x.g] ??= []).push(x); });
+  const dsai = {}; S.q.forEach(x => { if (bon && x.d === 'II') (dsai[x.g] ??= []).push(x); });
   const hong = Object.values(dsai).filter(a => a.length !== 4); if (hong.length) them(1, `Có ${hong.length} câu Đúng – Sai không đủ 4 ý.`);
   /* số tiết */
   if (bon && U.length) {
@@ -166,16 +181,21 @@ function chanDoan(S) {
     for (const u of U) {
       const v = u.tiet, d = nghiTiet(S, u, v);
       if (d != null) { nghi = 1; them(1, `${ten(u)} ghi ${vn(v)} tiết, chiếm ${Math.round(v / T * 100)}% cả đề. Có phải ${vn(d)} tiết không?`, `Sửa thành ${vn(d)} tiết`, () => { u.tiet = d; }, u.id, `Đúng ${vn(v)} tiết`, () => { u.chac = v; }); }
-      if (!(u.tiet > 0)) them(0, `${ten(u)} đang ghi 0 tiết.`, 'Bỏ bài này', () => boBai(S, u.id), u.id);
+      const n = u.tiet > 0 ? 0 : new Set(S.q.filter(x => x.dv === u.id).map(x => x.g || x.id)).size;
+      if (n && U.some(v => v.tiet > 0)) them(0, `${ten(u)} để 0 tiết nhưng còn ${n} câu.`, 'Chuyển câu sang bài khác', () => doiCauDi(S, u.id), u.id, 'Bỏ các câu đó', () => { S.q = S.q.filter(x => x.dv !== u.id); });
     }
     const goc = baiTheoKy(S.mon, S.lop, S.ky), nam = TIET_NAM[S.lop]?.[S.mon], ki = /giữa/i.test(S.ky) ? 'nửa học kì' : 'học kì', dung = () => { S.tietDung = T; };
     if (!nghi && !S.cu && S.tietDung !== T) {
       if (goc) {
-        const TG = cong(goc, r => r[2]), l = tron(T - TG), mat = goc.filter(r => !U.some(u => baiGoc(S, u.ten) === r));
-        if (l) them(0, `Các bài cộng lại ${vn(T)} tiết, ${l < 0 ? 'thiếu' : 'thừa'} ${vn(Math.abs(l))} tiết so với kế hoạch gợi ý của ${ki} này (${vn(TG)} tiết)${mat.length && l < 0 ? `. Chưa có ${mat.length > 2 ? mat.length + ' bài' : mat.map(r => gonTen(r[1])).join(', ')}` : ''}.`, 'Số tiết này đúng', dung, null, mat.length && l < 0 ? 'Thêm lại bài' : 'Lấy số tiết gợi ý', () => { if (mat.length && l < 0) mat.forEach(r => themBai(S, r)); else U.forEach(u => { const r = baiGoc(S, u.ten); if (r) u.tiet = r[2]; }); });
+        const thi = U.filter(u => u.tiet > 0), co = goc.filter(r => thi.some(u => baiGoc(S, u.ten) === r)), TG = cong(co, r => r[2]), l = tron(T - TG); /* bài đã bỏ hoặc để 0 tiết là chủ ý, không nhắc */
+        if (l && co.length) them(0, `Các bài đang thi cộng lại ${vn(T)} tiết, ${l < 0 ? 'thiếu' : 'thừa'} ${vn(Math.abs(l))} tiết so với số tiết gợi ý (${vn(TG)} tiết).`, 'Số tiết này đúng', dung, null, thi.some(u => { const r = baiGoc(S, u.ten); return r && r[2] !== u.tiet; }) ? 'Lấy số tiết gợi ý' : '', () => thi.forEach(u => { const r = baiGoc(S, u.ten); if (r) u.tiet = r[2]; }));
       } else if (nam && T > nam / (/giữa/i.test(S.ky) ? 4 : 2) * 1.25) them(0, `Các bài cộng lại ${vn(T)} tiết, trong khi ${ki} của môn này chỉ khoảng ${Math.round(nam / (/giữa/i.test(S.ky) ? 4 : 2))} tiết.`, 'Số tiết này đúng', dung);
     }
   }
+  if (S.phut) {
+    const c = U.filter(u => S.q.some(x => x.dv === u.id)), T = cong(c, u => u.tiet);
+    if (c.length && T !== +S.tg) them(0, `Thời gian các phần cộng lại ${vn(T)} phút, đề làm trong ${vn(+S.tg)} phút.`, 'Chia lại số phút', () => { const t = T || c.length; chiaTron(c.map(u => (T ? u.tiet : 1) / t * S.tg), +S.tg).forEach((x, i) => { c[i].tiet = x; }); }, null, T ? `Đổi đề thành ${vn(T)} phút` : '', () => { S.tg = T; });
+  } else if (laAnh(S.mon, S.lop)) them(0, 'Đề này lập từ mẫu Tiếng Anh cũ, mỗi kĩ năng chỉ có một dòng.', 'Dùng mẫu chi tiết', () => khungAnhLai(S));
   /* tên bài, yêu cầu cần đạt */
   const ten1 = new Map();
   for (const u of U) {
@@ -199,7 +219,7 @@ function chanDoan(S) {
   }
   /* điểm so với số tiết, mức độ */
   if (bon && tong > 0) {
-    const L = U.map(u => [u, lechTiet(S, u, dm)]).filter(x => x[1]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const L = U.map(u => [u, lechTiet(S, u, dm)]).filter(x => x[1] && x[0].tiet > 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     if (L.length) them(0, `${L.length === 1 ? 'Một bài' : L.length + ' bài'} có điểm chưa hợp số tiết: ${L.slice(0, 3).map(([u, l]) => `${ten(u)} ${vn(diemDV(S, u.id))} điểm, nên khoảng ${vn(Math.round(dm.get(u.id) * 4) / 4)}`).join('; ')}${L.length > 3 ? '; …' : '.'}`, 'Cân lại giúp tôi', () => canBang(S), L[0][0].id);
     const m = tiLe(S).map(x => x / tong * 100), xa = MUC3.map((t, i) => [t, m[i], S.mt[i]]).filter(x => Math.abs(x[1] - x[2]) > 2.5 + 1e-9);
     const sua = xa.length && tong === 10 && (T => { const c = T.q.map(x => x.m) + ''; canMuc(T); return T.q.map(x => x.m) + '' !== c; })(JSON.parse(JSON.stringify(S)));
@@ -214,12 +234,26 @@ function boBai(S, id) {
 }
 /* Lập đề mới có gợi ý sẵn: bài của kì, cấu trúc đã chọn, câu xếp theo số tiết và mức độ. */
 function lapDe(mon, lop, ky, khung) {
+  if (laAnh(mon, lop)) return lapAnh(lop, ky, ANH_KHUNG[khung] ? khung : undefined);
   const S = moMau(mon, lop); S.ky = ky; const b = baiTheoKy(mon, lop, ky); if (S.kieu !== 'bon') return S;
   if (b) { S.cd = []; b.forEach(r => themBai(S, r)); }
   xepCau1(S, khung || THU_VIEN[khoaMon(mon, lop)]?.ct || 'khongtln'); return S;
 }
 /* Đổi cấu trúc trên các bài đang có. */
 function xepCau1(S, khung) { tuPhanBo(S, khung); canBang(S); S.q.filter(x => !bai1(S, x.dv).yc[cot3(x.m)].trim() && bai1(S, x.dv).yc.some(y => y.trim())).forEach(x => doiCho(S, x)); canMuc(S); ghiNen(S); S.kh = demCau(S); }
+
+/* Bài của cả học kì, để chọn bài nào thi: [dòng danh mục hoặc null, bài đang có hoặc null]. */
+function baiChon(S) {
+  const ds = baiTheoKy(S.mon, S.lop, /II$/.test(S.ky.trim()) ? 'Cuối học kì II' : 'Cuối học kì I') || [], U = donVi(S), dung = new Set();
+  const a = ds.map(r => { const u = U.find(u => !dung.has(u) && baiGoc(S, u.ten) === r); if (u) dung.add(u); return { r, u, cd: r[0], ten: r[1], tiet: u?.tiet || r[2], thi: !!u && u.tiet > 0 }; });
+  S.cd.forEach(c => c.dv.forEach(u => { if (!dung.has(u)) a.push({ u, cd: c.ten, ten: u.ten, tiet: u.tiet || 1, thi: u.tiet > 0 }); })); return a;
+}
+/* Thi đúng các bài đã chọn. Câu của bài bị bỏ chuyển sang bài còn lại, số câu và tổng điểm giữ nguyên. */
+function apBaiChon(S, a) {
+  S.cd = []; for (const x of a) { if (!x.thi) continue; if (!x.u) { themBai(S, x.r); continue; } let c = S.cd.find(c => c.ten === x.cd); if (!c) S.cd.push(c = { ten: x.cd, dv: [] }); x.u.tiet = x.tiet; c.dv.push(x.u); }
+  const co = new Set(donVi(S).map(u => u.id)); S.q.forEach(x => { if (!co.has(x.dv)) delete x.ghim; });
+  canBang(S); S.q.filter(x => !x.ghim && !bai1(S, x.dv).yc[cot3(x.m)].trim() && bai1(S, x.dv).yc.some(y => y.trim())).forEach(x => doiCho(S, x)); canMuc(S); ghiNen(S);
+}
 
 /* ---------- danh sách bài ---------- */
 /* Bài của từng kì. Danh mục đánh dấu bài học kì I; kì giữa lấy nửa đầu số tiết. null khi chưa có danh mục. */

@@ -30,7 +30,7 @@
     <div id="can" class="can" aria-live="polite"></div>
 
     <section aria-labelledby="t1">
-      <div class="dau-muc"><h2 id="t1">Bài dạy và số tiết</h2><button id="dan" class="nut">Dán từ kế hoạch dạy học</button></div>
+      <div class="dau-muc"><h2 id="t1">Bài dạy và số tiết</h2><button id="chonBai" class="nut">Chọn bài thi</button><button id="dan" class="nut">Dán từ kế hoạch</button></div>
       <div id="bai" class="bai-ds"></div>
       <select id="themBai" class="nut them" aria-label="Thêm bài"></select>
     </section>
@@ -49,7 +49,7 @@
       <button id="docx" class="xuat-nut docx"><svg viewBox="0 0 28 34" aria-hidden="true"><path d="M1 1h18l8 8v24H1z" fill="#fff"/><path d="M19 1v8h8" fill="#bfd6f5"/><text x="14" y="27" text-anchor="middle" class="w">W</text></svg>Tải Word</button>
       <button id="ai" class="nut">Chép lệnh cho AI soạn đề</button>
     </div>
-    <div class="the" id="the" role="group" aria-label="Xem phần"><button data-tim="KHUNG MA TRẬN">Ma trận</button><button data-tim="MA TRẬN ĐẶC TẢ">Bản đặc tả</button><button data-tim="MA TRẬN THEO DẠNG" id="theDang">Theo dạng câu</button><button id="lon">Xem lớn</button></div>
+    <div class="the" id="the" role="group" aria-label="Xem phần"><button data-tim="1. MA TRẬN ĐỀ">Ma trận</button><button data-tim="2. BẢN ĐẶC TẢ">Bản đặc tả</button><button data-tim="3. MA TRẬN THEO" id="theDang">Theo kĩ năng</button><button id="lon">Xem lớn</button></div>
     <div class="giay" id="giay" tabindex="0" aria-label="Các trang sẽ xuất. Bấm vào mã câu để sửa câu đó."></div>
     <button id="thuNho" class="dong-lon" hidden>Đóng</button>
   </aside>
@@ -65,6 +65,7 @@
 
 <script src="js/mau.js"></script>
 <script src="js/loi.js"></script>
+<script src="js/tieng-anh.js"></script>
 <script src="js/can.js"></script>
 <script src="js/xuat.js"></script>
 <script src="js/giao-dien.js"></script>

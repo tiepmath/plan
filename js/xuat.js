@@ -111,7 +111,8 @@ function danTrang(K) {
       const H = k.hang.map(h => { let j = 0; return { dau: h.dau, o: h.o.map(c => { const co = (c.sz || 26) / 2, x = vtc[j], w = vtc[j + (c.gop || 1)] - x; const r = { ...c, x, w, co, c0: j, l: c.doc === 2 ? [] : c.dong.flatMap(d => ngatDong(d, w - 7, co).map((z, i, a) => ({ z, cuoi: i === a.length - 1 }))) }; r.can = r.l.length * cao(co) + 3; j += c.gop || 1; return r; }) }; });
       H.forEach(h => { h.h = Math.max(...h.o.map(c => c.doc ? 0 : c.can), 14); });
       const khoi = (i, c0) => { let j = i + 1; while (j < N && H[j].o.some(c => c.c0 === c0 && c.doc === 2)) j++; return j; };
-      H.forEach((h, i) => h.o.forEach(c => { if (c.doc === 1) { const j = khoi(i, c.c0), s = H.slice(i, j).reduce((a, x) => a + x.h, 0); if (c.can > s) H[j - 1].h += c.can - s; } }));
+      H.forEach((h, i) => h.o.forEach(c => { if (c.doc === 1) { const j = khoi(i, c.c0), s = H.slice(i, j).reduce((a, x) => a + x.h, 0), can = c.can + (j - i > 1 && !h.dau ? cao(c.co) : 0); if (can > s) H[j - 1].h += can - s; } }));
+      const du = {}; /* chữ của ô gộp chưa in hết ở trang trước, theo cột */
       const veKhoi = ds => { /* ds: các hàng liền nhau trên một trang */
         let yy = y; const tren = ds.map(h => { const t = yy; yy += h.h; return t; });
         ds.forEach((h, i) => h.o.forEach(c => {
@@ -119,6 +120,7 @@ function danTrang(K) {
           if (c.doc) {
             if (c.doc === 2 && i && ds[i - 1].dau === h.dau) return;
             let j = i + 1; while (j < ds.length && ds[j].dau === h.dau && ds[j].o.some(z => z.c0 === c.c0 && z.doc === 2)) { hh += ds[j].h; j++; }
+            if (!h.dau) { const n = Math.max(1, Math.floor((hh - 3) / cao(c.co) + .01)); if (c.doc === 2) la = du[c.c0] || []; du[c.c0] = la.slice(n); la = la.slice(0, n); }
           }
           if (c.nen) P.push({ k: 'r', x: c.x, y: tren[i], w: c.w, h: hh, nen: c.nen });
           P.push({ k: 'k', x: c.x, y: tren[i], w: c.w, h: hh });
@@ -136,8 +138,8 @@ function danTrang(K) {
           if (lo.length > dau.length) { veKhoi(lo); moi(); lo = [...dau]; ch = hd; }
           const con = day - y - ch;
           if (h.h > con) { /* hàng cao hơn cả trang: chia dòng sang trang sau */
-            const phan = { dau: h.dau, h: con, o: h.o.map(c => ({ ...c, l: c.l.slice(0, Math.floor((con - 3) / cao(c.co))) })) };
-            const sau = { dau: h.dau, h: h.h - con + 3, o: h.o.map(c => ({ ...c, l: c.l.slice(Math.floor((con - 3) / cao(c.co))) })) };
+            const phan = { dau: h.dau, h: con, o: h.o.map(c => c.doc ? c : ({ ...c, l: c.l.slice(0, Math.floor((con - 3) / cao(c.co))) })) };
+            const sau = { dau: h.dau, h: h.h - con + 3, o: h.o.map(c => c.doc ? { ...c, doc: 2, l: [] } : ({ ...c, l: c.l.slice(Math.floor((con - 3) / cao(c.co))) })) };
             chay.unshift(sau); veKhoi([...lo, phan]); moi(); lo = [...dau]; ch = hd; continue;
           }
         }

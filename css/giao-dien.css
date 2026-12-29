@@ -69,7 +69,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,38vw,720px);al
 .can .vua button{border:0;background:none;color:var(--xanh);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px}
 
 /* Danh sách bài: mỗi bài một thước điểm */
-.dong{display:grid;grid-template-columns:minmax(150px,1fr) 126px minmax(170px,1.25fr) 52px 34px;align-items:center;gap:4px 14px;padding:9px 0;border-top:1px solid var(--ke)}
+.dong{display:grid;grid-template-columns:minmax(150px,1fr) 126px minmax(150px,1.15fr) 50px 68px;align-items:center;gap:4px 14px;padding:9px 0;border-top:1px solid var(--ke)}
 .dong.tieu{padding:0 0 4px;border:0;color:var(--phu);font-size:14px;align-items:end}
 .vach{display:flex;justify-content:space-between;font-size:12.5px}
 .vach i{font-style:normal;width:0;display:flex;justify-content:center}
@@ -212,7 +212,7 @@ dialog textarea{min-height:150px;resize:vertical;line-height:1.5}
   .cot-lam{padding:14px 16px 40px;gap:26px}
   .dau-muc{flex-wrap:wrap}
   .dong{grid-template-columns:minmax(0,1fr) auto minmax(38px,auto);grid-template-areas:"ten ten mo" "thuoc thuoc thuoc" "tiet tiet diem";gap:8px 10px;padding:12px 0}
-  .dong .o-ten{grid-area:ten}.dong .o-tiet{grid-area:tiet}.dong .thuoc{grid-area:thuoc}.dong .so-diem{grid-area:diem}.dong .mo-nut{grid-area:mo}
+  .dong .o-ten{grid-area:ten}.dong .o-tiet{grid-area:tiet}.dong .thuoc{grid-area:thuoc}.dong .so-diem{grid-area:diem}.dong .o-nut{grid-area:mo}
   .dong.tieu{display:none}
   .so-diem{white-space:nowrap}
   .khoi.mo{margin:0 -10px;padding:0 10px}
@@ -258,4 +258,26 @@ dialog select{border:1px solid #9fb2cc;border-radius:8px;padding:0 8px;height:41
 .nhac-noi[hidden]{display:none}.nhac-noi span{flex:1}.nhac-noi b{color:var(--xanh);white-space:nowrap}
 .nhac-noi.nang{background:#ffe9e3;border-color:#e08a75;color:#9b1c08}
 @media (max-width:1080px){.nhac-noi{bottom:72px}}
+/* Xóa bài, bài không thi, chọn bài thi, chọn Unit */
+.o-nut{display:flex;justify-content:flex-end}
+.xoa:hover:not(:disabled){background:#ffe9e3;color:var(--do)}.xoa:disabled{opacity:.3;cursor:default}
+.o-ten small{display:block;font-size:13.5px;color:var(--phu);line-height:1.3}
+.nghi-thi .ten{color:var(--phu);font-weight:400}.nghi-thi .thuoc,.nghi-thi .so-diem{opacity:.35}
+.duoi{align-items:center}.duoi i{flex:1}
+.sua input{width:64px;height:36px;border:0;border-radius:6px;text-align:center;font-weight:600;color:var(--muc)}
+.unit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 0 16px}
+.unit>span{width:100%;color:var(--phu)}
+.unit button{border:1px solid var(--vien);background:#fff;color:var(--phu);border-radius:8px;min-height:34px;padding:0 10px;font-weight:700}
+.unit small{font-weight:500;font-size:13.5px;margin-left:6px}
+.unit button:hover{border-color:var(--xanh)}
+.unit button[aria-pressed=true]{background:var(--xanh);border-color:var(--xanh);color:#fff}
+.hai-nut{display:flex;gap:8px}
+.ds-chon{max-height:min(52vh,520px);overflow:auto;border:1px solid var(--vien);border-radius:10px;padding:4px 14px 12px}
+.ds-chon fieldset{border:0;margin:0;padding:10px 0 0}
+.ds-chon legend{padding:0;font-weight:700}
+.ds-chon label{display:flex;align-items:center;gap:10px;font-size:15.5px;color:var(--muc);padding:6px 0;cursor:pointer}
+.ds-chon fieldset>label{padding-left:28px;border-top:1px solid var(--ke)}
+.ds-chon label span{flex:1}.ds-chon small{color:var(--phu);white-space:nowrap}
+.ds-chon input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--xanh)}
+#demChon{margin-right:auto;align-self:center;color:var(--phu)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
