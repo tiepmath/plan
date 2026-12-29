@@ -66,6 +66,7 @@ function nlGoiY(S, m, k = 0, dv) {
 }
 /* Điểm nên có của từng đơn vị, chia theo số tiết. */
 function dinhMuc(S) {
+  if (S.kieu !== 'bon') return new Map(donVi(S).map(x => [x.id, diemDV(S, x.id)])); /* Ngữ văn, Ngoại ngữ chia theo phần, không theo số tiết */
   const u = donVi(S), t = cong(u, x => +x.tiet || 0);
   return new Map(u.map(x => [x.id, t ? (+x.tiet || 0) / t * 10 : 0]));
 }
@@ -150,7 +151,7 @@ function moMau(mon, lop) {
   const k = khoaMon(mon, lop), t = THU_VIEN[k];
   if (MAU_MON[k]) return tuMau(MAU_MON[k]);
   const S = deTrang(mon, lop);
-  if (!t) { S.cd.push({ ten: '', dv: [taoDV()] }); return S; }
+  if (!t) { S.cd.push({ ten: '', dv: [taoDV()] }); tuPhanBo(S, 'khongtln'); return S; }
   t.ds.filter(r => r[3]).forEach(r => themBai(S, r));
   if (t.ct) tuPhanBo(S, t.ct); else mauRieng(S);
   S.tg = t.tg; return S;
@@ -178,7 +179,7 @@ function sangSkill(S) {
     chu_de: S.cd.map(c => ({
       ten: c.ten, don_vi: c.dv.map(v => ({
         ten: v.ten, so_tiet: v.tiet, ...(v.nl ? { nl_goi_y: v.nl } : {}), yccd: Object.fromEntries(Object.entries(tt).map(([k, i]) => [k, (v.yc[i] || '').split('\n').map(x => x.trim()).filter(Boolean)])),
-        cau: S.q.filter(x => x.dv === v.id).sort((a, b) => { const x = so(a), y = so(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).map(x => ({ ma: ma.get(x.id), nl: S.nl[x.nl].ma, muc: x.m, diem: x.p, dang: x.d })),
+        cau: S.q.filter(x => x.dv === v.id).sort((a, b) => { const x = so(a), y = so(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).map(x => ({ ma: ma.get(x.id), nl: S.nl[x.nl].ma, muc: x.m, diem: x.p, dang: x.d, ...(x.ghim ? { ghim: 1 } : {}) })),
       })),
     })),
   };
@@ -204,7 +205,7 @@ function tuSkill(d) {
       for (const x of v.cau || []) {
         const k = /^(III|II|I)\.(\d+)|^(TL)(\d+)/.exec(x.ma), dg = x.dang || (k ? k[1] || k[3] : 'TL'), i = Math.max(0, S.nl.findIndex(n => n.ma === x.nl));
         let g; if (dg === 'II') g = nhomDS[/\d+/.exec(x.ma)[0]] ??= maMoi(); else if (S.kieu !== 'bon') g = nhomCau[x.ma] ??= maMoi();
-        themCau(S, dg, u.id, i, x.muc, x.diem, g);
+        const c = themCau(S, dg, u.id, i, x.muc, x.diem, g); if (x.ghim) c.ghim = 1;
       }
     }
   }

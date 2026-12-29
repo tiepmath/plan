@@ -12,13 +12,17 @@ Lần đầu đưa lên: sau bước 3, vào **Settings → Pages**, chọn **De
 
 ## Cách dùng
 
-1. Chọn **Lớp**, **Môn**, **Kì**, **Phút** ở thanh xanh trên cùng. Mẫu của môn mở ra ngay.
-2. **Số câu và điểm**: bấm − và + ở từng dạng câu, từng mức độ. Gõ điểm mỗi câu nếu cần. Dòng cuối cho biết còn thiếu hay thừa bao nhiêu điểm.
-3. **Bài học và yêu cầu cần đạt**: sửa tên bài, số tiết, yêu cầu cần đạt. **Thêm bài** lấy từ danh mục có sẵn hoặc tự nhập. **Chia câu theo số tiết** xếp lại câu cho các bài.
-4. Bấm vào một câu (ví dụ I.1) để đổi mức độ, năng lực, dạng câu, bài, điểm.
-5. Xem **Bản chính thức** ở bên phải, tải PDF hoặc Word.
+1. Chọn kì, môn, lớp, số phút trong câu ở trên cùng. Các bài của môn mở ra ngay.
+2. Sửa **số tiết**, thêm hoặc bỏ bài. Hoặc bấm **Dán từ kế hoạch dạy học** để dán cả cột tên bài và số tiết từ Excel, Word. Công cụ tự chuyển câu giữa các bài, giữ đủ 10 điểm và giữ tỉ lệ mức độ.
+3. Nhìn dòng đầu trang. Màu xanh là đề đã cân. Màu cam là có chỗ nhập sai, mỗi chỗ ghi rõ lí do và phần lớn có nút sửa.
+4. Muốn chỉnh tay: bấm mũi tên ở cuối dòng bài, chọn một câu rồi đổi mức độ, năng lực hoặc bài. Câu bạn đổi mức hoặc chuyển bài được **ghim**, công cụ không tự chuyển câu đó nữa.
+5. Tải PDF hoặc Word ở bên phải.
 
-**Lưu** tải tệp `.json` về máy, **Mở** đọc lại tệp đó. Bài đang làm cũng được lưu trong trình duyệt của từng người, không gửi đi đâu.
+**Đổi số câu** chọn khung đề hoặc tăng giảm từng loại câu. **Chép lệnh cho AI soạn đề** chép bản đặc tả kèm yêu cầu và phần tự kiểm để dán vào Gemini, Claude.
+
+Trong mục **Thêm**: đổi tên trường và năng lực, lưu thành tệp `.json`, mở tệp đã lưu, chép liên kết gửi đồng nghiệp. Bài đang làm lưu trong trình duyệt của từng người. Liên kết chứa toàn bộ nội dung ma trận, ai có liên kết đều xem được.
+
+Ngữ văn và Tiếng Anh chia điểm theo phần của đề, không theo số tiết.
 
 ## Môn có sẵn
 
@@ -33,6 +37,7 @@ Yêu cầu cần đạt lấy từ Chương trình GDPT 2018. **Số tiết và 
 - Danh sách môn, tên và mã năng lực: `MON_LOP`, `NANG_LUC` trong `js/loi.js`.
 - Cấu trúc đề (số câu, mức độ, điểm): `CAU_TRUC` trong `js/loi.js`.
 - Bài học, số tiết, yêu cầu cần đạt: `js/mau.js`.
+- Cách tự cân và các phép bắt lỗi: `js/can.js`.
 
 ## Thư viện và phông chữ
 
