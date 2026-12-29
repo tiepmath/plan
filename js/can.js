@@ -142,8 +142,11 @@ function chanDoan(S) {
     ten1.set(k, u);
     const { r } = doiChieu(S, u), trong = [...muc].filter(i => !u.yc[i].trim()).sort();
     if (trong.length) {
-      const du = r && trong.every(i => r[4 + i]);
-      them(1, `${ten(u)} có câu mức ${trong.map(i => MUC3[i]).join(', ')} nhưng chưa có yêu cầu cần đạt.`, du ? 'Điền từ chương trình' : 'Nhập yêu cầu', du ? () => { trong.forEach(i => { u.yc[i] = r[4 + i]; }); if (r[7] && !u.nl) u.nl = [...r[7]]; canBang(S); } : null, u.id);
+      const du = r && trong.every(i => r[4 + i]), khong = r && bon ? trong.filter(i => !r[4 + i]) : [];
+      const doiBai = T => { T.q.forEach(x => { if (x.dv === u.id && khong.includes(cot3(x.m))) delete x.ghim; }); canBang(T); };
+      const duoc = khong.length && (T => { doiBai(T); return !T.q.some(x => x.dv === u.id && khong.includes(cot3(x.m))); })(JSON.parse(JSON.stringify(S))); /* thử trước, chỉ đưa nút khi sửa được thật */
+      if (khong.length) them(1, `${ten(u)} có câu mức ${khong.map(i => MUC3[i]).join(', ')}, nhưng chương trình không có yêu cầu riêng ở mức này.`, duoc ? 'Đổi mức với bài khác' : 'Tự nhập yêu cầu', duoc ? () => doiBai(S) : null, u.id, duoc ? 'Tự nhập yêu cầu' : '', null);
+      else them(1, `${ten(u)} có câu mức ${trong.map(i => MUC3[i]).join(', ')} nhưng chưa có yêu cầu cần đạt.`, du ? 'Điền từ chương trình' : 'Nhập yêu cầu', du ? () => { trong.forEach(i => { u.yc[i] = r[4 + i]; }); if (r[7] && !u.nl) u.nl = [...r[7]]; canBang(S); } : null, u.id);
     }
     if (ds.length) u.yc.forEach((y, i) => dongYC(y).forEach(x => {
       const nha = ds.filter(r => r.slice(4, 7).some(z => dongYC(z).includes(x)));
