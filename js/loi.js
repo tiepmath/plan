@@ -12,7 +12,7 @@ const NANG_LUC = {
   'Tiếng Anh': [['Ng', 'Nghe'], ['Nn', 'Ngôn ngữ'], ['Đ', 'Đọc'], ['V', 'Viết'], ['N', 'Nói']],
   'Vật lí': [['Nt', 'Nhận thức vật lí'], ['Tn', 'Tìm hiểu thế giới tự nhiên dưới góc độ vật lí'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Hóa học': [['Nt', 'Nhận thức hóa học'], ['Tn', 'Tìm hiểu thế giới tự nhiên dưới góc độ hóa học'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
-  'Sinh học': [['Nt', 'Nhận thức sinh học'], ['Tn', 'Tìm hiểu thế giới sống'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
+  'Sinh học': [['Nt', 'Nhận thức sinh học'], ['Tn', 'Tìm hiểu thế giới sống'], ['Vk', 'Vận dụng kiến thức, kĩ năng']],
   'Khoa học tự nhiên': [['Nt', 'Nhận thức khoa học tự nhiên'], ['Tn', 'Tìm hiểu tự nhiên'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Lịch sử và Địa lí': [['Tn', 'Tìm hiểu lịch sử, địa lí'], ['Nt', 'Nhận thức lịch sử, địa lí'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
   'Lịch sử': [['Tn', 'Tìm hiểu lịch sử'], ['Nt', 'Nhận thức và tư duy lịch sử'], ['Vk', 'Vận dụng kiến thức, kĩ năng đã học']],
@@ -34,7 +34,9 @@ const CAU_TRUC = {
   toan90: { ten: 'Toán, 90 phút: 3 – 3 – 1 – 3', I: [8, 4, 0, 0], II: [7, 5, 0, 0], III: [0, 2, 0, 0], TL: [0, 0, 4, 2], p: { TL: .5 }, mt: [37.5, 32.5, 30], tg: 90 },
   mon45: { ten: 'Bốn dạng theo mẫu 7991: 3 – 2 – 2 – 3', I: [8, 4, 0, 0], II: [4, 2, 2, 0], III: [2, 1, 1, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
   khongtln: { ten: 'Không có trả lời ngắn: 3 – 4 – 3', I: [8, 4, 0, 0], II: [8, 4, 4, 0], III: [0, 0, 0, 0], TL: [0, 1, 1, 1], p: { TL: 1 }, mt: [40, 30, 30], tg: 45 },
+  sinh45: { ten: 'Sinh học theo mẫu của trường: 4,5 – 2 – 0,5 – 3', mon: 'Sinh học', I: [8, 3, 7, 0], II: [4, 4, 0, 0], III: [0, 1, 1, 0], TL: [1, 1, 1, 0], p: { III: .25, TL: 1 }, mt: [40, 30, 30], tg: 45 },
 };
+const laSinh = mon => /^sinh học/i.test(mon);
 
 /* Chia 10 điểm cho số câu tự đặt: các câu cùng dạng bằng điểm nhau. Tính theo đơn vị 0,05 điểm để cộng đúng tuyệt đối.
    Trả về null khi không chia được. tl: điểm từng câu tự luận khi buộc phải lệch nhau. */
@@ -81,7 +83,7 @@ function kieuMon(mon) { return /ngữ văn/i.test(mon) ? 'van' : /tiếng (anh|p
 function deTrang(mon = 'Toán', lop = '10') {
   const k = kieuMon(mon), nl = NANG_LUC[mon] || (k === 'nn' ? NANG_LUC['Tiếng Anh'] : [['N1', 'Năng lực 1'], ['N2', 'Năng lực 2'], ['N3', 'Năng lực 3']]);
   return {
-    v: 1, kieu: k, truong: 'PHÂN HIỆU 2 - TRƯỜNG TSQ MIỀN TRUNG', khoa: mon === 'Toán' ? 'KHOA KHOA HỌC TỰ NHIÊN' : 'KHOA ............',
+    v: 1, kieu: k, truong: laSinh(mon) ? 'PHÂN HIỆU 2 TRƯỜNG THIẾU SINH QUÂN MIỀN TRUNG' : 'PHÂN HIỆU 2 - TRƯỜNG TSQ MIỀN TRUNG', khoa: mon === 'Toán' || laSinh(mon) ? 'KHOA KHOA HỌC TỰ NHIÊN' : 'KHOA ............',
     mon, lop: String(lop), ky: 'Cuối học kì I', nam: '2026 – 2027', tg: mon === 'Toán' || k === 'van' ? 90 : k === 'nn' ? 60 : 45,
     nl: nl.map(([ma, ten]) => ({ ma, ten })), diem: { I: .25, II: .25, III: .5, TL: mon === 'Toán' ? .5 : 1 },
     mt: k === 'van' ? [25, 35, 40] : mon === 'Toán' ? [37.5, 32.5, 30] : [40, 30, 30],
@@ -198,8 +200,17 @@ function moMau(mon, lop) {
   S.tg = t.tg; return S;
 }
 
-/* Đánh mã câu: liên tục qua các dạng, theo thứ tự đơn vị kiến thức. */
-function danhMa(S) {
+const LA_MA = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+/* Các phần của đề, theo thứ tự in: [số La Mã, tên phần, dạng câu hoặc thứ tự kĩ năng]. Chỉ đếm phần có câu. */
+function phanDe(S) {
+  const a = S.kieu === 'bon' ? DANG.filter(d => S.q.some(x => x.d === d)).map(d => [TEN_DANG[d], d]) : S.nl.map((n, i) => [n.ten.replace(/^năng lực\s+/i, '').replace(/^./, c => c.toLocaleUpperCase('vi')), i]).filter(x => S.q.some(q => q.nl === x[1]));
+  return a.map(([ten, k], i) => [LA_MA[i] || String(i + 1), ten, k]);
+}
+/* Đọc mã câu thành lời: II.1a là Phần II, câu 1, ý a. */
+const docMa = m => { const k = /^(TL|[IVX]+)\.?(\d+)([a-h]?)$/.exec(m); return !k ? m : `${k[1] === 'TL' ? 'Tự luận' : 'Phần ' + k[1]}, câu ${k[2]}${k[3] ? ', ý ' + k[3] : ''}`; };
+/* Mã câu: phần (số La Mã), số câu trong phần, ý. Môn Sinh học ghi câu tự luận là TL1, TL2 theo mẫu của trường.
+   lien = true: mã đánh số liền qua các dạng, để skill so-tay-giao-vien đọc được. */
+function danhMa(S, lien) {
   const vt = new Map(donVi(S).map((x, i) => [x.id, i])), ma = new Map(), goc = new Map(S.q.map((x, i) => [x.id, i]));
   const nhom = new Map();
   for (const x of S.q) { const k = x.g || x.id; (nhom.get(k) || nhom.set(k, []).get(k)).push(x); }
@@ -207,23 +218,29 @@ function danhMa(S) {
     ? [DANG.indexOf(a[0].d), vt.get(a[0].dv), a[0].d === 'II' ? 0 : a[0].m, a[0].d === 'II' ? 0 : a[0].nl, goc.get(a[0].id)]
     : [a[0].nl, vt.get(a[0].dv), DANG.indexOf(a[0].d), a[0].g ? 9 : a[0].m, goc.get(a[0].id)];
   ds.sort((a, b) => { const x = so(a), y = so(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
+  if (!lien) {
+    const ph = new Map(phanDe(S).map(x => [x[2], x[0]])), so2 = {};
+    ds.forEach(a => { const k = S.kieu === 'bon' ? a[0].d : a[0].nl, n = so2[k] = (so2[k] || 0) + 1; a.forEach((x, j) => ma.set(x.id, k === 'TL' && laSinh(S.mon) ? `TL${n}` : `${ph.get(k)}.${n}${k === 'II' ? 'abcdefgh'[j] : ''}`)); });
+    return ma;
+  }
   ds.forEach((a, i) => a.forEach((x, j) => ma.set(x.id, S.kieu !== 'bon' ? `Câu ${i + 1}` : x.d === 'TL' ? `TL${i + 1}` : `${x.d}.${i + 1}${x.d === 'II' ? 'abcdefgh'[j] : ''}`)));
   return ma;
 }
 
 /* Đổi sang tệp dữ liệu mà skill so-tay-giao-vien đọc được (lệnh ma-tran). */
 function sangSkill(S) {
-  const ma = danhMa(S), tt = { NB: 0, TH: 1, VD: 2 };
+  const ma = danhMa(S, true), maIn = danhMa(S), tt = { NB: 0, TH: 1, VD: 2 };
   const so = x => { const k = /(\d+)(\w?)/.exec(ma.get(x.id)); return [+k[1], k[2]]; };
   const d = {
     truong: S.truong, khoa: S.khoa, mon: S.mon, lop: S.lop, ky: S.ky, nam_hoc: S.nam, thoi_gian: S.tg, nang_luc: S.nl.map(x => ({ ma: x.ma, ten: x.ten })),
     chu_de: S.cd.map(c => ({
       ten: c.ten, don_vi: c.dv.map(v => ({
         ten: v.ten, so_tiet: v.tiet, ...(v.nl ? { nl_goi_y: v.nl } : {}), ...(v.nen ? { lech_goi_y: v.nen } : {}), ...(v.mau ? { phan: v.mau } : {}), yccd: Object.fromEntries(Object.entries(tt).map(([k, i]) => [k, (v.yc[i] || '').split('\n').map(x => x.trim()).filter(Boolean)])),
-        cau: S.q.filter(x => x.dv === v.id).sort((a, b) => { const x = so(a), y = so(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).map(x => ({ ma: ma.get(x.id), nl: S.nl[x.nl].ma, muc: x.m, diem: x.p, dang: x.d, ...(x.ghim ? { ghim: 1 } : {}) })),
+        cau: S.q.filter(x => x.dv === v.id).sort((a, b) => { const x = so(a), y = so(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).map(x => ({ ma: ma.get(x.id), in: maIn.get(x.id), nl: S.nl[x.nl].ma, muc: x.m, diem: x.p, dang: x.d, ...(x.ghim ? { ghim: 1 } : {}) })),
       })),
     })),
   };
+  d.phan_de = phanDe(S).map(([so, ten]) => ({ so, ten }));
   if (S.thoidiem) d.thoi_diem = S.thoidiem;
   d.cong_cu = { kieu: S.kieu, diem: S.diem, muc_tieu: S.mt, cau_truc: S.ct || '', ke_hoach: S.kh, tu_dat: S.tuy, tiet_dung: S.tietDung, phut: S.phut, khung_anh: S.khungA, unit: S.unit }; /* phần riêng của công cụ, skill bỏ qua */
   if (S.kieu !== 'bon') {
@@ -267,7 +284,7 @@ function kiemTra(S) {
   }
   const g = {};
   S.q.filter(x => x.d === 'II' && S.kieu === 'bon').forEach(x => (g[x.g] ??= []).push(x));
-  Object.values(g).forEach(a => { if (a.length !== 4) loi.push({ t: `Câu Đúng – Sai ${ma.get(a[0].id).slice(3, -1)} có ${a.length} ý, cần 4 ý.` }); });
+  Object.values(g).forEach(a => { if (a.length !== 4) loi.push({ t: `Câu Đúng – Sai ${/\d+/.exec(ma.get(a[0].id))[0]} có ${a.length} ý, cần 4 ý.` }); });
   const dm = dinhMuc(S);
   for (const v of donVi(S)) { if (lechTiet(S, v, dm)) nhac.push({ t: `${v.ten || 'Bài chưa đặt tên'}: ${vn(diemDV(S, v.id))} điểm, theo số tiết nên khoảng ${vn(Math.round(dm.get(v.id) * 4) / 4)}.`, dv: v.id }); }
   const m = tiLe(S);
@@ -285,10 +302,14 @@ const tiLe = S => ['NB', 'TH', 'VD'].map(k => cong(S.q.filter(x => COT_MUC[x.m] 
 /* ---------- Dựng hồ sơ: một danh sách khối, dùng chung cho xem trước, PDF và Word ---------- */
 const RONG = 16838 - 851 * 2;
 const dangCau = q => q.dang || (/^(III|II|I)\./.exec(q.ma)?.[1] ?? 'TL');
-/* Mã câu gọn trong ô: C1, C2; ba câu liền nhau trở lên ghi C1-3; ý của câu Đúng – Sai ghi C13a. */
-function gonMa(qs) {
-  const a = [...new Set(qs.map(q => /\d+[a-h]?/.exec(q.ma)[0]))], ra = [];
-  for (let i = 0; i < a.length;) { let j = i; while (/^\d+$/.test(a[j]) && a[j + 1] === String(+a[j] + 1)) j++; if (j - i > 1) { ra.push(`C${a[i]}-${+a[j]}`); i = j + 1; } else ra.push('C' + a[i++]); }
+/* Mã câu trong ô: I.1, II.3a, IV.2; ba câu liền nhau trở lên ghi I.1-3 nếu vừa bề ngang của ô (rong, tính theo pt). */
+const beMa = s => cong([...s], c => c === 'I' || c === '-' ? .334 : c === 'V' ? .723 : c === '.' ? .25 : .5) * 9;
+function gonMa(qs, rong = 99) {
+  const a = [...new Set(qs.map(q => q.in || q.ma))].map(m => /^(.*?)(\d+)([a-h]?)$/.exec(m)).sort((x, y) => x[1] === y[1] ? x[2] - y[2] || (x[3] < y[3] ? -1 : 1) : 0), ra = [];
+  for (let i = 0; i < a.length;) {
+    let j = i; while (!a[j][3] && a[j + 1] && a[j + 1][1] === a[i][1] && !a[j + 1][3] && +a[j + 1][2] === +a[j][2] + 1) j++;
+    const s = `${a[i][0]}-${a[j][2]}`; if (j - i > 1 && beMa(s) <= rong) ra.push(s); else for (let k = i; k <= j; k++) ra.push(a[k][0]); i = j + 1;
+  }
   return ra;
 }
 /* Làm tròn các phần mà tổng vẫn đúng bằng t. */
@@ -305,6 +326,7 @@ function dungHoSo(d) {
   doan(r1(`MA TRẬN ĐỀ KIỂM TRA ${HOA(ky)} NĂM HỌC ${nam}`, { b: 1 }), { jc: 'center', truoc: 200 });
   doan(r1(`MÔN ${HOA(mon)} LỚP ${lop}`, { b: 1 }), { jc: 'center', sau: 100 });
   const J = (s, b) => doan(r1(s, { b }), { jc: 'both' });
+  if (laSinh(mon)) return hoSoSinh({ d, K, ds, doan, r1, o, tong });
   const kt = ky[0].toLowerCase() + ky.slice(1), md = kt.startsWith('cuối ') ? 'kết thúc chương trình ' + kt.slice(5) : kt;
   J('I. MỤC TIÊU', 1); J('1. Năng lực', 1);
   J(`Kiểm tra các năng lực đặc thù môn ${mon} được hình thành trong quá trình học tập đến thời điểm ${d.thoi_diem || md} môn ${mon} lớp ${lop}. (Có ma trận và bảng đặc tả kèm theo)`);
@@ -320,12 +342,13 @@ function dungHoSo(d) {
   }
   J('- Tỉ lệ các mức độ nhận thức: ' + theo.map(([m, x]) => `${TEN3[m]} ${vn(x * 10)}% (${vn(x, 1)}đ)`).join(' + '));
   const hai = n => String(n).padStart(2, '0');
+  const LM = k => { const q = ds.find(x => dangCau(x) === k); return /^[IVX]+(?=\.)/.exec(q?.in || '')?.[0] || (k === 'TL' ? 'IV' : k); };
   if (b3) for (const [k, ten] of [['I', 'trắc nghiệm nhiều phương án lựa chọn'], ['II', 'trắc nghiệm Đúng/Sai'], ['III', 'trắc nghiệm trả lời ngắn'], ['TL', '']]) {
     const q = ds.filter(x => dang(x.ma) === k); if (!q.length) continue;
     const dv = k === 'II' ? 'ý ' : k === 'I' ? '' : 'câu ', p = cong(q, x => x.diem);
     const ct = Object.keys(TEN3).map(m => [q.filter(x => COT_MUC[x.muc] === m).length, m]).filter(x => x[0]).map(([n, m]) => `${n} ${dv}${TEN3[m]}`).join(', ');
-    if (k === 'TL') { const moi = [...new Set(q.map(x => x.diem))]; J(`- Tự luận: ${vn(p * 10)}% (${vn(p, 1)} điểm: ${ct}${moi.length === 1 ? `, mỗi câu ${vn(moi[0], 1)} điểm` : ''})`); }
-    else J(`- Dạng thức ${k}: ${k === 'II' ? `${hai(new Set(q.map(x => /\d+/.exec(x.ma)[0])).size)} câu / ${q.length} ý` : `${hai(q.length)} câu`} ${ten} (${vn(p, 1)} điểm: ${ct})`);
+    if (k === 'TL') { const moi = [...new Set(q.map(x => x.diem))]; J(`- Phần ${LM(k)}: ${hai(q.length)} câu tự luận (${vn(p, 1)} điểm: ${ct}${moi.length === 1 ? `, mỗi câu ${vn(moi[0], 1)} điểm` : ''})`); }
+    else J(`- Phần ${LM(k)}: ${k === 'II' ? `${hai(new Set(q.map(x => /\d+/.exec(x.ma)[0])).size)} câu / ${q.length} ý` : `${hai(q.length)} câu`} ${ten} (${vn(p, 1)} điểm: ${ct})`);
   }
   const sz = 18, A = { giua: 1, b: 1, sz }, G = { giua: 1, sz }, XAM = 'E0E0E0', Đ = [['I', 'Nhiều lựa chọn'], ['II', '“Đúng - Sai”'], ['III', 'Trả lời ngắn'], ['TL', ' ']], M = ['NB', 'TH', 'VD'];
   const cot = Đ.flatMap(([k]) => M.map(m => [k, m])), loc = (qs, [k, m]) => qs.filter(q => dangCau(q) === k && COT_MUC[q.muc] === m), mucCua = (qs, m) => qs.filter(q => COT_MUC[q.muc] === m), P = qs => cong(qs, q => q.diem), P0 = (qs, f) => qs.length ? f(P(qs)) : ' ';
@@ -346,7 +369,7 @@ function dungHoSo(d) {
     hang(1, ...lap(w), ...dangDau[0].o, o(' ', kt3 * 3, { gop: 3, doc: 1 }), o(' ', kl, { doc: 1 })),
     hang(1, ...lap(w), ...dangDau[1].o, o(' ', kt3 * 3, { gop: 3, doc: 2 }), o(' ', kl, { doc: 2 })),
     hang(1, ...lap(w), ...muc12, ...T3, o(' ', kl))];
-  const oMa = qs => qs.length ? [r1(String(dem(qs)), { b: 1 }), ...gonMa(qs).map(s => r1(s))] : ' ';
+  const oMa = qs => qs.length ? [r1(String(dem(qs)), { b: 1 }), ...gonMa(qs, kc / 20 - 7).map(s => r1(s))] : ' ';
   CD.forEach((c, n) => c.don_vi.forEach((v, i) => r.push(hang(0, o(i ? ' ' : n + 1, w[0], { doc: i ? 2 : 1, ...G }), o(i ? ' ' : c.ten || ' ', w[1], { doc: i ? 2 : 1, ...G }), o(v.ten, w[2], { sz }),
     ...cot.map(k => o(oMa(loc(v.cau, k)), kc, G)), ...M.map(m => o(so(dem(mucCua(v.cau, m))), kt3, G)), o(P(v.cau) ? pt(P(v.cau)) : ' ', kl, G)))));
   const w3 = w[0] + w[1] + w[2], xam = o(' ', kl, { nen: XAM });
@@ -355,14 +378,14 @@ function dungHoSo(d) {
   r.push(cuoi('Tổng số điểm', x => vn(x, 1), t => o(t, w3, { gop: 3, ...A }), [...M.map(m => o(vn(P(mucCua(ds, m)), 1), kt3, A)), xam]));
   r.push(cuoi('Tỉ lệ %', pt, t => o(t, w3, { gop: 3, ...A }), [...M.map(m => o(pt(P(mucCua(ds, m))), kt3, A)), xam]));
   K.push({ k: 'bang', hang: r, cot: [...w, ...cot.map(() => kc), kt3, kt3, kt3, kl] });
-  const chu = [b3 ? 'Số in đậm là số câu, dòng dưới là số thứ tự câu trong đề.' : 'Số in đậm là số câu, dòng dưới là số thứ tự câu trong đề. Câu chấm theo nhiều mức độ được ghi ở từng mức.', b3 && ds.some(q => dangCau(q) === 'II') ? 'Ở dạng Đúng - Sai, mỗi câu có 4 ý (a, b, c, d) và đếm theo ý.' : ''].filter(Boolean).join(' ');
+  const vd = ds.find(q => dangCau(q) === 'II' && q.in && b3) || ds.find(q => q.in), ghiPhan = (d.phan_de || []).map(p => `Phần ${p.so}: ${p.ten.replace(' – ', ' - ')}`).join('; '), chu = [`Số in đậm là số câu, dòng dưới là vị trí câu trong đề, gồm phần, câu${b3 && ds.some(q => dangCau(q) === 'II') ? ', ý' : ''}.`, ghiPhan ? ghiPhan + '.' : '', vd ? `Ví dụ ${vd.in}: ${docMa(vd.in)}.` : '', b3 ? '' : 'Câu chấm theo nhiều mức độ được ghi ở từng mức.', b3 && ds.some(q => dangCau(q) === 'II') ? 'Ở dạng Đúng - Sai, mỗi câu có 4 ý (a, b, c, d) và đếm theo ý.' : ''].filter(Boolean).join(' ');
   doan(r1('Ghi chú: ' + chu, { i: 1, sz: 20 }), { truoc: 60 });
 
   dauDe(2, 'BẢN ĐẶC TẢ ĐỀ KIỂM TRA ĐỊNH KÌ');
   const ks = 560, u = [480, 1400, 2150, 0]; u[3] = RONG - u[0] - u[1] - u[2] - 12 * ks; const sm = x => ({ ...x, w: x.gop === 9 ? ks * 9 : x.gop === 3 ? ks * 3 : ks });
   r = [hang(1, ...['TT', 'Chủ đề/Chương', 'Nội dung/đơn vị kiến thức', 'Yêu cầu cần đạt'].map((x, i) => o(x, u[i], { doc: 1, ...A })), o('Số câu hỏi ở các mức độ đánh giá', ks * 12, { gop: 12, ...A })),
     ...dangDau.map(h => hang(1, ...lap(u), ...h.o.map(sm))), hang(1, ...lap(u), ...muc12.map(sm))];
-  const oNL = qs => qs.length ? [r1(String(dem(qs)), { b: 1 }), ...[...new Set(qs.map(q => q.nl))].map(x => r1(`(${x})`))] : ' ';
+  const oNL = qs => qs.length ? [r1(String(dem(qs)), { b: 1 }), ...[...new Set(qs.map(q => q.nl))].map(x => r1(`(${x})`)), ...gonMa(qs, ks / 20 - 7).map(s => r1(s))] : ' ';
   CD.forEach((c, n) => { let dauCD = 1; c.don_vi.forEach(v => {
     const hg = M.filter(m => (v.yccd[m] || []).length || mucCua(v.cau, m).length); if (!hg.length) hg.push('NB');
     hg.forEach((m, i) => {
@@ -396,5 +419,53 @@ function dungHoSo(d) {
   }
   return K;
 }
+/* Môn Sinh học: hồ sơ theo mẫu của khoa. Chín cột mức độ chia theo ba năng lực, ô ghi mã lệnh hỏi. */
+function hoSoSinh({ d, K, ds, doan, r1, o, tong }) {
+  const HOA = s => s.toLocaleUpperCase('vi'), nl = d.nang_luc, M = ['NB', 'TH', 'VD'], TEN = { NB: 'Nhận biết', TH: 'Thông hiểu', VD: 'Vận dụng' }, P = qs => cong(qs, q => q.diem);
+  K.length = 1; /* giữ phần tên trường, quốc hiệu */
+  const dam = (s, x) => doan(r1(s, { b: 1 }), { jc: 'both', ...x }), thuong = s => doan(r1(s), { jc: 'both' });
+  doan(r1(`MA TRẬN ĐỀ KIỂM TRA ${HOA(d.ky)} MÔN ${HOA(d.mon)} LỚP ${d.lop}`, { b: 1 }), { jc: 'center', truoc: 200 });
+  doan(r1(`NĂM HỌC ${d.nam_hoc}`, { b: 1 }), { jc: 'center', sau: 100 });
+  dam(`1. Thời điểm kiểm tra: ${(d.thoi_diem || (/^cuối học kì i$/i.test(d.ky.trim()) ? 'Tuần 17 của năm học' : 'Tuần ........ của năm học')).replace(/\.$/, '')}.`);
+  dam(`2. Thời gian làm bài: ${d.thoi_gian} phút`);
+  const loai = k => ds.filter(q => dangCau(q) === k), tl = P(loai('TL')), tn = tron(tong - tl);
+  dam('3. Hình thức kiểm tra: ' + [tn && `${vn(tn * 10)}% Trắc nghiệm`, tl && `${vn(tl * 10)}% Tự luận`].filter(Boolean).join(', '));
+  dam('4. Cấu trúc:');
+  thuong('- Mức độ đề: ' + M.map(m => `${vn(P(ds.filter(q => COT_MUC[q.muc] === m)) * 10)}% ${TEN[m]}`).join('; ') + '.');
+  const soCau = k => k === 'II' ? new Set(loai(k).map(q => /\d+/.exec(q.in || q.ma)[0])).size : loai(k).length, co = DANG.filter(k => loai(k).length), LM = k => LA_MA[co.indexOf(k)];
+  thuong(`- Tổng điểm: ${vn(tong)} điểm, gồm ${cong(co, soCau)} câu. Trong đó:`);
+  const MO = { I: ['Dạng trắc nghiệm nhiều lựa chọn = TNNLC', ' TNNLC'], II: ['Dạng trắc nghiệm Đúng/Sai = TNĐS', ''], III: ['Dạng trắc nghiệm trả lời ngắn = TNTLN', ''], TL: ['Tự luận', ''] };
+  co.forEach(k => {
+    dam(`+ Phần ${LM(k)}: (${MO[k][0]}) gồm ${soCau(k)} câu${MO[k][1]} = ${vn(P(loai(k)), 1)} điểm.`);
+    if (k === 'II' && loai(k).every(q => q.diem === .25)) [['01', '0,1'], ['02', '0,25'], ['03', '0,5'], ['cả 04', '1,0']].forEach(([y, p]) => thuong(`- Học sinh ${y === 'cả 04' ? '' : 'chỉ '}lựa chọn chính xác ${y} ý trong 01 câu hỏi được ${p} điểm${y === 'cả 04' ? '.' : ';'}`));
+  });
+  const G = { giua: 1 }, A = { giua: 1, b: 1 }, hang = (dau, ...x) => ({ ...(dau ? { dau: 1 } : {}), o: x }), cot = nl.flatMap(n => M.map(m => [n.ma, m])), loc = (qs, [n, m]) => qs.filter(q => q.nl === n && COT_MUC[q.muc] === m);
+  const CD = d.chu_de.map(c => ({ ...c, don_vi: c.don_vi.filter(v => v.cau.length || +v.so_tiet > 0) })).filter(c => c.don_vi.length);
+  const oMa = qs => qs.length ? gonMa(qs, 0).map(s => r1(s)) : ' ';
+  const lenh = qs => { const t = qs.filter(q => dangCau(q) === 'TL').length, n = qs.length - t; return !qs.length ? ' ' : [n && String(n), t && `${t} câu tự luận`].filter(Boolean).join(' + '); };
+  const bang = (w, kc, kt, sz, yccd) => {
+    const g = w.length, dau = ['Chủ đề', 'Nội dung/đơn vị kiến thức', 'Yêu cầu cần đạt'].slice(0, g), a = { ...A, sz }, t = { ...G, sz }, W = cong(w), lap = () => w.map(x => o(' ', x, { doc: 2 }));
+    const r = [hang(1, ...dau.map((x, i) => o(x, w[i], { doc: 1, ...a })), o('Năng lực Sinh học', kc * cot.length, { gop: cot.length, ...a }), o('TỔNG', kt, { doc: 1, ...a })),
+      hang(1, ...lap(), ...nl.map(n => o(n.ten, kc * 3, { gop: 3, ...a })), o(' ', kt, { doc: 2 })),
+      hang(1, ...lap(), ...cot.map(([, m]) => o(m, kc, a)), o(' ', kt, { doc: 2 }))];
+    CD.forEach(c => c.don_vi.forEach((v, i) => {
+      const y = yccd ? M.flatMap(m => (v.yccd[m] || []).length ? [r1(TEN[m], { b: 1 }), ...v.yccd[m].map(z => r1('- ' + z.replace(/^[–\-+ ]+/, '')))] : []) : [];
+      r.push(hang(0, o(i ? ' ' : c.ten || ' ', w[0], { doc: i ? 2 : 1, ...a }), o(v.ten, w[1], { sz }), ...(yccd ? [o(y.length ? y : ' ', w[2], { sz })] : []), ...cot.map(k => o(oMa(loc(v.cau, k)), kc, t)), o(P(v.cau) ? vn(P(v.cau)) : ' ', kt, t)));
+    }));
+    const n = ds.filter(q => dangCau(q) !== 'TL').length, tl = ds.length - n, dem = x => `${vn(x)} điểm`, pt = x => vn(Math.round(x * 100) / 10) + '%';
+    r.push(hang(0, o('Tổng số lệnh hỏi', W, { gop: g, ...a }), ...cot.map(k => o(lenh(loc(ds, k)), kc, a)), o([n && `${n} lệnh`, tl && `${tl} câu tự luận`].filter(Boolean).join(' + ') || ' ', kt, a)));
+    for (const [ten, f] of [['Tổng số điểm', dem], ['Tỷ lệ (giữa các cấp độ tư duy)', pt]]) r.push(hang(0, o(ten, W, { gop: g, ...a }), ...cot.map(k => { const q = loc(ds, k); return o(q.length ? f(P(q)) : ' ', kc, a); }), o(f(tong), kt, a)));
+    K.push({ k: 'bang', hang: r, cot: [...w, ...cot.map(() => kc), kt] });
+  };
+  const chia = (w, kc, kt, i) => { const x = [...w]; x[i] = RONG - cong(w) - kc * cot.length - kt; return x; }, kc1 = Math.floor(7920 / cot.length), kc2 = Math.floor(6210 / cot.length);
+  dam('Bảng ma trận:', { sau: 80, giu: 1, ngat: 1 });
+  bang(chia([1800, 0], kc1, 1600, 1), kc1, 1600, 20, false);
+  const mau = (k, f) => { const q = loai(k)[0]; return q ? f(q.in || q.ma) : ''; };
+  const y = [mau('I', m => `${m} là câu hỏi trắc nghiệm nhiều phương án lựa chọn, lệnh hỏi 1.`), mau('II', m => `${m.replace(/[a-h]$/, '')}a là câu hỏi trắc nghiệm Đúng/Sai, lệnh hỏi 1.a.`), mau('III', m => `${m} là câu hỏi trắc nghiệm trả lời ngắn, lệnh hỏi 1.`), mau('TL', () => 'TL1 là câu hỏi tự luận 1.')].filter(Boolean).map(s => s.replace(/^(.*?)\d+(a?) là/, '$11$2 là'));
+  doan(r1('Lưu ý: ' + y.join(' '), { i: 1, sz: 20 }), { truoc: 60 });
+  dam('Bảng đặc tả:', { sau: 80, giu: 1, ngat: 1 });
+  bang(chia([1250, 1750, 0], kc2, 900, 2), kc2, 900, 20, true);
+  return K;
+}
 const tenTep = S => 'MaTran_' + [S.mon + S.lop, S.ky].map(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').split(/\s+/).map(y => y && y[0].toUpperCase() + y.slice(1)).join('')).join('_').replace('HocKi', 'HK').replace(/[^\w]/g, '');
-if (typeof module !== 'undefined') module.exports = { chiaDiem, soCauGan, khungTuDat, lechTiet, MON_LOP, danhMuc, themBai, moMau, demCau, tuMau, sangSkill, tuSkill, dungHoSo, kiemTra, tuPhanBo, deTrang, taoDV, donVi, danhMa, tenTep, NANG_LUC, CAU_TRUC, themCau, maMoi, diemDV, dinhMuc, tiLe, themNhomDS, chonDV, nlGoiY, RONG };
+if (typeof module !== 'undefined') module.exports = { phanDe, docMa, laSinh, chiaDiem, soCauGan, khungTuDat, lechTiet, MON_LOP, danhMuc, themBai, moMau, demCau, tuMau, sangSkill, tuSkill, dungHoSo, kiemTra, tuPhanBo, deTrang, taoDV, donVi, danhMa, tenTep, NANG_LUC, CAU_TRUC, themCau, maMoi, diemDV, dinhMuc, tiLe, themNhomDS, chonDV, nlGoiY, RONG };

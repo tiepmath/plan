@@ -25,7 +25,13 @@ Trong mục **Thêm**: đổi tên trường và năng lực, lưu thành tệp 
 
 Bấm mũi tên ở một bài để sửa yêu cầu cần đạt, **thêm câu**, hoặc bấm mã câu để đổi mức độ, chuyển bài, **xóa câu**.
 
-Bảng ma trận và bản đặc tả theo khung phụ lục Công văn 7991/BGDĐT-GDTrH. Ngữ văn và Tiếng Anh chia điểm theo phần của đề, không theo số tiết.
+Xóa một câu: mở bài, bấm **✕** cạnh mã câu, hoặc chọn câu rồi nhấn phím **Delete**. Câu Đúng – Sai xóa cả bốn ý. **Ctrl + Z** để lấy lại.
+
+Mã câu ghi vị trí trong đề: **II.1a** là Phần II, câu 1, ý a. Số câu đánh lại từ 1 ở mỗi phần. Ngữ văn và Tiếng Anh chia phần theo kĩ năng.
+
+**Sinh học** dùng mẫu riêng của khoa: chín cột NB, TH, VD theo ba năng lực Sinh học, 18 câu nhiều lựa chọn, 2 câu Đúng/Sai, 2 câu trả lời ngắn, 3 câu tự luận (TL1, TL2, TL3).
+
+Các môn khác: bảng ma trận và bản đặc tả theo khung phụ lục Công văn 7991/BGDĐT-GDTrH. Ngữ văn và Tiếng Anh chia điểm theo phần của đề, không theo số tiết.
 
 **Tiếng Anh** có hai khung: bốn phần không thi nói (60 phút) và năm phần có thi nói (90 phút). Mỗi kĩ năng gồm nhiều phần, có số phút riêng, xóa hoặc thêm được. Bấm số Unit để chọn phạm vi thi, nội dung các phần tự viết lại theo, chỗ đã sửa tay thì giữ nguyên. Hồ sơ có thêm bảng tỉ lệ và thời gian theo kĩ năng.
 

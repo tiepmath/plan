@@ -53,13 +53,26 @@ function canBang(S) {
   }
   let doi = 0; const thuTu = {};
   for (const g of G) {
-    const v = U[g.u]; if (g.d === 'II') g.m.sort(); if (g.u !== g.goc) doi++;
+    const v = U[g.u]; if (g.d === 'II' && !g.ghim) g.m.sort(); if (g.u !== g.goc) doi++;
     g.a.forEach((x, i) => {
       const dich = x.dv !== v.id, muc = x.m !== g.m[i]; x.dv = v.id; x.m = g.m[i];
       if ((dich && v.nl) || muc) x.nl = nlGoiY(S, x.m, thuTu[x.m] = (thuTu[x.m] ?? -1) + 1, v.id);
     });
   }
-  ghiNen(S); return doi;
+  chiaNLSinh(S); ghiNen(S); return doi;
+}
+/* Môn Sinh học, khung của trường: chia năng lực theo đúng số lệnh hỏi ở từng ô của mẫu. Bài thực hành ưu tiên năng lực
+   Tìm hiểu thế giới sống. Câu đã ghim giữ nguyên. Mỗi dòng: số câu [Nhận thức, Tìm hiểu, Vận dụng] ở mức Biết, Hiểu, Vận dụng. */
+const NL_SINH = { I: [[8, 0, 0], [1, 2, 0], [3, 3, 1]], III: [[0, 0, 0], [1, 0, 0], [1, 0, 0]], TL: [[0, 0, 1], [0, 1, 0], [0, 0, 1]] };
+function chiaNLSinh(S) {
+  if (S.ct !== 'sinh45' || !laSinh(S.mon) || S.nl.length < 3) return;
+  const th = x => /thực hành/i.test(bai1(S, x.dv)?.ten || '');
+  for (const d in NL_SINH) NL_SINH[d].forEach((c, k) => {
+    const a = S.q.filter(x => x.d === d && cot3(x.m) === k), con = [...c]; a.filter(x => x.ghim).forEach(x => { con[x.nl]--; });
+    let b = a.filter(x => !x.ghim); for (const n of [1, 2, 0]) { b = [...b].sort((x, y) => n ? th(y) - th(x) : 0); b.splice(0, Math.max(0, con[n])).forEach(x => { x.nl = n; }); }
+  });
+  const nh = {}; S.q.forEach(x => { if (x.d === 'II') (nh[x.g] ??= []).push(x); });
+  Object.values(nh).forEach(a => { if (a.length !== 4 || a.some(x => x.ghim)) return; if (a.map(x => x.m).sort() + '' === '1,1,2,2') a.forEach((x, i) => { x.m = 1 + i % 2; }); a.forEach((x, i) => { x.nl = i > 1 ? 1 : 0; }); });
 }
 function ghiNen(S) { const dm = dinhMuc(S); donVi(S).forEach(u => { const l = tron(diemDV(S, u.id) - dm.get(u.id)); if (Math.abs(l) > .5) u.nen = l; else delete u.nen; }); }
 
@@ -240,7 +253,7 @@ function lapDe(mon, lop, ky, khung) {
   xepCau1(S, khung || THU_VIEN[khoaMon(mon, lop)]?.ct || 'khongtln'); return S;
 }
 /* Đổi cấu trúc trên các bài đang có. */
-function xepCau1(S, khung) { tuPhanBo(S, khung); canBang(S); S.q.filter(x => !bai1(S, x.dv).yc[cot3(x.m)].trim() && bai1(S, x.dv).yc.some(y => y.trim())).forEach(x => doiCho(S, x)); canMuc(S); ghiNen(S); S.kh = demCau(S); }
+function xepCau1(S, khung) { tuPhanBo(S, khung); canBang(S); S.q.filter(x => !bai1(S, x.dv).yc[cot3(x.m)].trim() && bai1(S, x.dv).yc.some(y => y.trim())).forEach(x => doiCho(S, x)); canMuc(S); chiaNLSinh(S); ghiNen(S); S.kh = demCau(S); }
 
 /* Bài của cả học kì, để chọn bài nào thi: [dòng danh mục hoặc null, bài đang có hoặc null]. */
 function baiChon(S) {
@@ -252,7 +265,7 @@ function baiChon(S) {
 function apBaiChon(S, a) {
   S.cd = []; for (const x of a) { if (!x.thi) continue; if (!x.u) { themBai(S, x.r); continue; } let c = S.cd.find(c => c.ten === x.cd); if (!c) S.cd.push(c = { ten: x.cd, dv: [] }); x.u.tiet = x.tiet; c.dv.push(x.u); }
   const co = new Set(donVi(S).map(u => u.id)); S.q.forEach(x => { if (!co.has(x.dv)) delete x.ghim; });
-  canBang(S); S.q.filter(x => !x.ghim && !bai1(S, x.dv).yc[cot3(x.m)].trim() && bai1(S, x.dv).yc.some(y => y.trim())).forEach(x => doiCho(S, x)); canMuc(S); ghiNen(S);
+  canBang(S); S.q.filter(x => !x.ghim && !bai1(S, x.dv).yc[cot3(x.m)].trim() && bai1(S, x.dv).yc.some(y => y.trim())).forEach(x => doiCho(S, x)); canMuc(S); chiaNLSinh(S); ghiNen(S);
 }
 
 /* ---------- danh sách bài ---------- */
@@ -294,6 +307,6 @@ function lenhAI(S) {
     const q = S.q.filter(x => x.dv === u.id).sort((a, b) => ma.get(a.id).localeCompare(ma.get(b.id), 'vi', { numeric: true })); if (!q.length) return '';
     return `${u.ten}\n` + [0, 1, 2].map(i => { const a = q.filter(x => cot3(x.m) === i); return a.length ? `- Mức ${MUC3[i]}. Yêu cầu cần đạt: ${dongYC(u.yc[i]).join(' ') || '[cần bổ sung]'}\n${a.map(x => `  + ${ma.get(x.id)}: ${TEN_DANG[x.d]}${x.d === 'II' ? ' (một ý)' : ''}, ${x.m === 4 ? 'vận dụng cao, ' : ''}năng lực ${S.nl[x.nl].ten.replace(/^năng lực /i, '')}, ${vn(x.p)} điểm`).join('\n')}` : ''; }).filter(Boolean).join('\n');
   }).filter(Boolean).join('\n\n');
-  return `Bạn là giáo viên ${S.mon} lớp ${S.lop}, Chương trình GDPT 2018. Soạn đề kiểm tra ${S.ky.toLowerCase().replace(/ ii$/, ' II').replace(/ i$/, ' I')}, ${S.tg} phút, đúng theo bản đặc tả dưới đây.\n\nBẢN ĐẶC TẢ\n${dong}\n\nGIỚI HẠN\n- Mỗi mã câu đúng một câu hỏi, giữ nguyên mã, dạng câu, mức độ, năng lực và điểm. Các ý a, b, c, d cùng số thuộc một câu Đúng – Sai.\n- Chỉ hỏi trong phạm vi yêu cầu cần đạt đã ghi. Không thêm nội dung ngoài.\n- Không bịa số liệu, tác giả, văn bản. Chưa chắc thì ghi [GV kiểm tra].\n\nTỰ KIỂM\n- Giải lại từng câu rồi mới viết đáp án và hướng dẫn chấm.\n- Cuối bài, lập bảng: mã câu, đáp án, mức độ, điểm; cộng đủ ${vn(cong(S.q, x => x.p))} điểm.`;
+  return `Bạn là giáo viên ${S.mon} lớp ${S.lop}, Chương trình GDPT 2018. Soạn đề kiểm tra ${S.ky.toLowerCase().replace(/ ii$/, ' II').replace(/ i$/, ' I')}, ${S.tg} phút, đúng theo bản đặc tả dưới đây.\n\nBẢN ĐẶC TẢ\n${dong}\n\nCÁC PHẦN CỦA ĐỀ\n${phanDe(S).map(([so, t]) => `- Phần ${so}: ${t}`).join('\n')}\nMã câu gồm phần, số câu trong phần và ý. Ví dụ ${ma.get(S.q[0]?.id) || 'I.1'} là ${docMa(ma.get(S.q[0]?.id) || 'I.1')}. Trong mỗi phần, đánh số câu lại từ 1.\n\nGIỚI HẠN\n- Mỗi mã câu đúng một câu hỏi, giữ nguyên mã, dạng câu, mức độ, năng lực và điểm. Các ý a, b, c, d cùng số thuộc một câu Đúng – Sai.\n- Chỉ hỏi trong phạm vi yêu cầu cần đạt đã ghi. Không thêm nội dung ngoài.\n- Không bịa số liệu, tác giả, văn bản. Chưa chắc thì ghi [GV kiểm tra].\n\nTỰ KIỂM\n- Giải lại từng câu rồi mới viết đáp án và hướng dẫn chấm.\n- Cuối bài, lập bảng: mã câu, đáp án, mức độ, điểm; cộng đủ ${vn(cong(S.q, x => x.p))} điểm.`;
 }
 if (typeof module !== 'undefined') module.exports = { canBang, buDu, chiaLai, canMuc, doiCho, lapDe, xepCau1, soCauKH, tenGon, timBai, doiChieu, chanDoan, boBai, baiTheoKy, thayBai, docBang, tuBang, lenhAI };
